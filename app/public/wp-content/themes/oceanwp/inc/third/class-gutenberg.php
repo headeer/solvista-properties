@@ -48,6 +48,7 @@ if ( ! class_exists( 'OceanWP_Gutenberg_Editor' ) ) {
 		 */
 		public function gutenberg_editor_style( $output ) {
 
+			$gutenberg_css = '';
 			if ( ! is_null( get_current_screen() ) && get_current_screen()->is_block_editor() ) {
 
 				// Add extra css based on customizer setting.

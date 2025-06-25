@@ -31,6 +31,81 @@ const sortOptions = {
     'newest': { label: 'Newest First', fn: (a, b) => new Date(b.dateAdded || 0) - new Date(a.dateAdded || 0) }
 };
 
+// Global loader functions
+window.showGlobalLoader = function() {
+    console.log('[GLOBAL LOADER] Showing loader');
+    let loader = document.getElementById('global-loader');
+    if (!loader) {
+        loader = document.createElement('div');
+        loader.id = 'global-loader';
+        loader.innerHTML = `
+            <div class="global-loader-content">
+                <div class="global-loader-spinner"></div>
+                <div class="global-loader-text">Loading Properties...</div>
+                <div class="global-loader-subtext">Please wait</div>
+            </div>
+        `;
+        loader.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-family: "Onest", sans-serif;
+        `;
+        
+        const content = loader.querySelector('.global-loader-content');
+        content.style.cssText = `
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        `;
+        
+        const spinner = loader.querySelector('.global-loader-spinner');
+        spinner.style.cssText = `
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(234, 104, 47, 0.1);
+            border-top: 3px solid #EA682F;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        `;
+        
+        const text = loader.querySelector('.global-loader-text');
+        text.style.cssText = `
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        `;
+        
+        const subtext = loader.querySelector('.global-loader-subtext');
+        subtext.style.cssText = `
+            font-size: 1rem;
+            color: #666;
+        `;
+        
+        document.body.appendChild(loader);
+    }
+    loader.style.display = 'flex';
+};
+
+window.hideGlobalLoader = function() {
+    console.log('[GLOBAL LOADER] Hiding loader');
+    const loader = document.getElementById('global-loader');
+    if (loader) {
+        loader.style.display = 'none';
+    }
+};
+
 // Add debug mode
 const DEBUG = true;
 
@@ -61,7 +136,18 @@ const cityCoordinates = {
     'Torremolinos': { lat: 36.6177, lng: -4.5005 },
     'Antequera': { lat: 37.0196, lng: -4.5599 },
     'Ronda': { lat: 36.7465, lng: -5.1651 },
-    'Sotogrande': { lat: 36.2814, lng: -5.2714 }
+    'Sotogrande': { lat: 36.2814, lng: -5.2714 },
+    'Casares': { lat: 36.3494, lng: -5.3250 },
+    'Benahavis': { lat: 36.5126, lng: -5.0463 }
+};
+
+// Quick filter mapping to correct ParamName values from the API
+const quickFilterMapping = {
+    'new-development': '1Category15', // New Development
+    'frontline-beach': '1Setting1',   // Beachfront (Frontline Beach)
+    'frontline-golf': '1Setting2',    // Frontline Golf
+    'exclusive-offers': '1Category8', // Luxury (Exclusive Offers)
+    'modern': '1Category14'           // Contemporary (Modern)
 };
 
 // Add this at the top of the file, after the globalFilters object
@@ -102,6 +188,11 @@ const featureMap = {
 function addSortingStyles() {
     const style = document.createElement('style');
     style.textContent = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
         .property-sorting-toolbar {
             display: flex;
             justify-content: flex-end;
@@ -139,12 +230,11 @@ function addSortingStyles() {
         .view-details-btn, .property-link {
             display: inline-block;
             padding: 12px 24px;
-            background-color: #1a1a1a;
+            background-color: #EA682F;
             color: #ffffff;
             text-decoration: none;
-            border-radius: 4px;
+            border-radius: 2px;
             font-weight: 500;
-            text-transform: uppercase;
             letter-spacing: 0.5px;
             transition: all 0.3s ease;
             border: none;
@@ -154,9 +244,8 @@ function addSortingStyles() {
         }
 
         .view-details-btn:hover, .property-link:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: var( --e-global-color-475fe97 );
+            color: white !important;
         }
 
         .view-details-btn:active, .property-link:active {
@@ -168,10 +257,10 @@ function addSortingStyles() {
         .property-card .property-link {
             width: 100%;
             margin-top: 15px;
-            background-color: #1a1a1a;
+            background-color: #EA682F;
             color: #ffffff;
             padding: 12px 20px;
-            border-radius: 4px;
+            border-radius: 2px;
             text-align: center;
             display: block;
             text-decoration: none;
@@ -180,20 +269,18 @@ function addSortingStyles() {
         }
 
         .property-card .property-link:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            color: white!important;
+            background: var( --e-global-color-475fe97 );
+            color: white !important;
         }
 
         /* Popup Button Styles */
         .property-popup .view-details-btn {
             width: 100%;
             margin-top: 15px;
-            background-color: #1a1a1a;
+            background-color: #EA682F;
             color: #ffffff;
             padding: 12px 20px;
-            border-radius: 4px;
+            border-radius: 2px;
             text-align: center;
             display: block;
             text-decoration: none;
@@ -201,11 +288,6 @@ function addSortingStyles() {
             transition: all 0.3s ease;
         }
 
-        .property-popup .view-details-btn:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
 
         /* Quick Filter Button Styles */
         .quick-filter-button {
@@ -219,15 +301,11 @@ function addSortingStyles() {
             transition: all 0.3s ease;
         }
 
-        .quick-filter-button:hover {
-            opacity: 0.9;
-            background-color: #e5e5e5;
-        }
+       
 
         .quick-filter-button.active {
-            background-color: #1a1a1a;
+        text-decoration: underline
             color: #ffffff;
-            border-color: #1a1a1a;
         }
 
         .quick-filter-button.active:hover {
@@ -268,6 +346,9 @@ class SearchByMap {
         this.debounceTimer = null;
         this.debounceDelay = 1000; // 1 second debounce
         this.isMapUpdating = false;
+        this.locationSetFromUrl = false; // Flag to track if location was set from URL
+        this.originalLocationParam = null; // Store original location parameter from URL
+        this.mainLocationForUI = null; // Store main location for UI display
         this.propertyOffsets = new Map(); // Store offsets persistently
         this.cityOverlay = null;
         this.cityBoundary = null;
@@ -276,17 +357,51 @@ class SearchByMap {
         // Store instance in window object for global access
         window.searchByMap = this;
         
-        // Create debounced version of loadProperties that returns a Promise
-        this.debouncedLoadProperties = (page) => {
-            return new Promise((resolve, reject) => {
-                clearTimeout(this.debounceTimer);
-                this.debounceTimer = setTimeout(() => {
-                    this.loadProperties(page)
-                        .then(resolve)
-                        .catch(reject);
-                }, 300);
-            });
-        };
+        // Initialize debounce timer
+        this.debounceTimer = null;
+        this.lastDebounceCall = 0;
+    }
+
+    // Create debounced version of loadProperties that returns a Promise
+    debouncedLoadProperties(page, source = 'unknown') {
+        const callTime = Date.now();
+        this.lastDebounceCall = callTime;
+        
+        console.log('[DEBOUNCED DEBUG] debouncedLoadProperties called with page:', page, 'source:', source, 'callTime:', callTime);
+        console.log('[DEBOUNCED DEBUG] this context:', this);
+        console.log('[DEBOUNCED DEBUG] this.debounceTimer:', this.debounceTimer);
+        
+        return new Promise((resolve, reject) => {
+            console.log('[DEBOUNCED DEBUG] Inside Promise executor');
+            console.log('[DEBOUNCED DEBUG] Clearing previous timeout');
+            clearTimeout(this.debounceTimer);
+            console.log('[DEBOUNCED DEBUG] Setting new timeout for 300ms');
+            
+            const timeoutId = setTimeout(async () => {
+                // Check if this is still the latest call
+                if (callTime !== this.lastDebounceCall) {
+                    console.log('[DEBOUNCED DEBUG] 🚫 TIMEOUT CANCELLED - newer call exists. CallTime:', callTime, 'Latest:', this.lastDebounceCall);
+                    return; // Don't resolve or reject, just exit
+                }
+                
+                console.log('[DEBOUNCED DEBUG] ⭐ TIMEOUT FIRED! Calling loadProperties from source:', source);
+                console.log('[DEBOUNCED DEBUG] Current timeout ID when fired:', timeoutId);
+                console.log('[DEBOUNCED DEBUG] Current this.debounceTimer when fired:', this.debounceTimer);
+                try {
+                    console.log('[DEBOUNCED DEBUG] About to call this.loadProperties with page:', page);
+                    const result = await this.loadProperties(page);
+                    console.log('[DEBOUNCED DEBUG] loadProperties resolved successfully:', result);
+                    resolve(result);
+                } catch (error) {
+                    console.log('[DEBOUNCED DEBUG] loadProperties rejected with error:', error);
+                    reject(error);
+                }
+            }, 300);
+            
+            this.debounceTimer = timeoutId;
+            console.log('[DEBOUNCED DEBUG] Timeout set with ID:', timeoutId, 'for source:', source);
+            console.log('[DEBOUNCED DEBUG] this.debounceTimer now set to:', this.debounceTimer);
+        });
     }
 
     async initialize() {
@@ -302,6 +417,10 @@ class SearchByMap {
             addSortingStyles();
             
             this.initMap();
+            
+            // Initialize filters from URL BEFORE setting up filter controls
+            this.initializeFiltersFromUrl();
+            
             this.setupFilterControls();
             this.initializeQuickFilters();
             this.setupEventListeners();
@@ -366,16 +485,24 @@ class SearchByMap {
             zoom: 14, // Increased initial zoom level
             zoomControl: true,
             minZoom: 11, // Higher min zoom level to prevent excessive zoom out
-            maxZoom: 19, // Increased max zoom for more detail
+            maxZoom: 17, // Reduced max zoom to show fewer details
             crs: L.CRS.EPSG3857, // Explicitly set the coordinate reference system
             scrollWheelZoom: 'center', // Center-focused zoom with scroll wheel
-            wheelDebounceTime: 100 // Add debounce to wheel zooming
+            wheelDebounceTime: 100, // Add debounce to wheel zooming
+            attributionControl: false, // Disable attribution
+            preferCanvas: true, // Use canvas renderer for better performance
+            renderer: L.canvas(), // Force canvas renderer
+            zoomSnap: 0.5, // Smoother zooming
         });
 
         // Add OpenStreetMap tile layer with custom style
-        this.mapStyle = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        this.mapStyle = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
+            maxZoom: 17,
+            // Set lower detail levels
+            detectRetina: true,
+            tileSize: 512,
+            zoomOffset: -1
         }).addTo(this.map);
 
         // Add grayscale filter to map
@@ -476,6 +603,13 @@ class SearchByMap {
             .marker-cluster-large {
                 filter: none !important;
             }
+
+            /* Hide default blue Leaflet markers — we render custom price markers instead */
+            .leaflet-marker-icon[src$="marker-icon.png"],
+            .leaflet-marker-icon[src$="marker-icon-2x.png"],
+            .leaflet-marker-shadow[src$="marker-shadow.png"] {
+                display: none !important;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -483,62 +617,109 @@ class SearchByMap {
     // Add this method to fetch and draw boundaries for multiple cities
     async updateCityOverlays(cityNames) {
         if (!this.map) {
-            console.log('[updateCityOverlays] Map not initialized');
+            console.log('[DEBUG] No map available for updateCityOverlays');
             return;
         }
-        console.log('[updateCityOverlays] Updating overlays for:', cityNames);
+        
+        console.log('updateCityOverlays called with:', cityNames);
+        console.log('[DEBUG] cityBoundaryLayers:', cityBoundaryLayers);
+        console.log('[DEBUG] cityBoundaryCache:', cityBoundaryCache);
+        // First, let's get unique main cities (e.g., "Sotogrande" from "Sotogrande Alto")
+        const mainCities = [...new Set(cityNames.map(city => {
+            // Extract main city name before comma or first word for areas like "Sotogrande Alto"
+            if (city.includes(',')) {
+                return city.split(',')[0].trim();
+            }
+            // For areas like "Sotogrande Alto", use "Sotogrande"
+            const words = city.split(' ');
+            if (words.length > 1 && ['Alto', 'Costa', 'Marina', 'Puerto', 'Beach', 'Golf', 'Playa'].includes(words[1])) {
+                return words[0];
+            }
+            return city;
+        }))];
+        
+        console.log('Main cities to highlight:', mainCities);
+        
+        // For debugging: if we have Sotogrande areas, make sure we're highlighting Sotogrande
+        if (cityNames.some(city => city.includes('Sotogrande'))) {
+            console.log('[DEBUG] Sotogrande detected in cityNames:', cityNames);
+            console.log('[DEBUG] Extracted main cities:', mainCities);
+            console.log('[DEBUG] Current URL:', window.location.href);
+            console.log('[DEBUG] Current globalFilters.location:', globalFilters.location);
+        }
+        
         // Remove overlays for cities no longer selected
         for (const city in cityBoundaryLayers) {
-            if (!cityNames.includes(city)) {
-                console.log(`[updateCityOverlays] Removing overlay for city: ${city}`);
+            if (!mainCities.includes(city)) {
                 this.map.removeLayer(cityBoundaryLayers[city]);
                 delete cityBoundaryLayers[city];
             }
         }
         // For each city, fetch and draw boundary
-        for (const cityName of cityNames) {
+        
+        for (const cityName of mainCities) {
+            console.log(`[DEBUG] Processing city: ${cityName}`);
+            
             if (cityBoundaryLayers[cityName]) {
-                console.log(`[updateCityOverlays] Overlay already exists for: ${cityName}`);
+                console.log(`[DEBUG] City ${cityName} already has boundary layer, skipping`);
                 continue; // Already drawn
             }
+            
             let geojson = cityBoundaryCache[cityName];
+            console.log(`[DEBUG] Cached geojson for ${cityName}:`, !!geojson);
+            
             if (!geojson) {
                 // Fetch OSM relation for the city
                 try {
                     const searchUrl = `https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(cityName)}&country=Spain&format=json&limit=1`;
-                    console.log(`[updateCityOverlays] Fetching search:`, searchUrl);
+                    console.log(`[DEBUG] Fetching search data for ${cityName}:`, searchUrl);
+                    
                     const searchRes = await fetch(searchUrl);
                     const searchData = await searchRes.json();
-                    console.log(`[updateCityOverlays] Search data for ${cityName}:`, searchData);
+                    console.log(`[DEBUG] Search response for ${cityName}:`, searchData);
+                    
                     if (!searchData[0]) {
                         console.warn(`[updateCityOverlays] No search result for city: ${cityName}`);
                         continue;
                     }
+                    
                     const osmType = searchData[0].osm_type;
                     const osmId = searchData[0].osm_id;
+                    console.log(`[DEBUG] OSM data for ${cityName}: type=${osmType}, id=${osmId}`);
+                    
                     if (osmType !== 'relation') {
                         console.warn(`[updateCityOverlays] OSM type is not relation for city: ${cityName}`);
-                        continue;
+                        // Let's try to use it anyway if it's a way or node
+                        console.log(`[DEBUG] Trying to use ${osmType} for ${cityName}`);
                     }
+                    
                     // Fetch boundary GeoJSON
-                    const lookupUrl = `https://nominatim.openstreetmap.org/lookup?osm_ids=R${osmId}&format=json&polygon_geojson=1`;
-                    console.log(`[updateCityOverlays] Fetching lookup:`, lookupUrl);
+                    const prefix = osmType === 'relation' ? 'R' : osmType === 'way' ? 'W' : 'N';
+                    const lookupUrl = `https://nominatim.openstreetmap.org/lookup?osm_ids=${prefix}${osmId}&format=json&polygon_geojson=1`;
+                    console.log(`[DEBUG] Fetching boundary for ${cityName}:`, lookupUrl);
+                    
                     const lookupRes = await fetch(lookupUrl);
                     const lookupData = await lookupRes.json();
-                    console.log(`[updateCityOverlays] Lookup data for ${cityName}:`, lookupData);
+                    console.log(`[DEBUG] Boundary response for ${cityName}:`, lookupData);
+                    
                     if (!lookupData[0] || !lookupData[0].geojson) {
                         console.warn(`[updateCityOverlays] No geojson found for city: ${cityName}`);
                         continue;
                     }
+                    
                     geojson = lookupData[0].geojson;
                     cityBoundaryCache[cityName] = geojson;
+                    console.log(`[DEBUG] Successfully cached geojson for ${cityName}`);
+                    
                 } catch (e) {
                     console.warn(`[updateCityOverlays] Failed to fetch boundary for ${cityName}:`, e);
                     continue;
                 }
             }
+            
             // Draw boundary
             try {
+                console.log(`[DEBUG] Drawing boundary for ${cityName}`);
                 const layer = L.geoJSON(geojson, {
                     style: {
                         color: '#EA682F',
@@ -548,7 +729,7 @@ class SearchByMap {
                     }
                 }).addTo(this.map);
                 cityBoundaryLayers[cityName] = layer;
-                console.log(`[updateCityOverlays] Added boundary for city: ${cityName}`);
+                console.log(`[DEBUG] Successfully drew boundary for ${cityName}`);
             } catch (e) {
                 console.warn(`[updateCityOverlays] Error drawing boundary for ${cityName}:`, e);
             }
@@ -556,7 +737,7 @@ class SearchByMap {
         // Add grayscale class if any city is selected
         const mapContainer = document.getElementById('map');
         if (mapContainer) {
-            if (cityNames.length > 0) {
+            if (mainCities.length > 0) {
                 mapContainer.classList.add('city-selected');
             } else {
                 mapContainer.classList.remove('city-selected');
@@ -658,10 +839,15 @@ class SearchByMap {
     }
 
     async loadProperties(page = 1) {
+        console.log('[LOADPROPERTIES DEBUG] Called with page:', page);
+        console.log('[LOADPROPERTIES DEBUG] Current isLoading state:', this.isLoading);
+        
         if (this.isLoading) {
+            console.log('[LOADPROPERTIES DEBUG] Already loading, returning early');
             return;
         }
 
+        console.log('[LOADPROPERTIES DEBUG] Setting isLoading to true');
         this.isLoading = true;
         this.currentPage = page;
         
@@ -714,20 +900,45 @@ class SearchByMap {
                 }
             }
 
-            // Add quick filters with correct parameter names
-            if (globalFilters.beach) params.set('Beach', 'true');
-            if (globalFilters.golf) params.set('Golf', 'true');
-            if (globalFilters.exclusive) params.set('Exclusive', 'true');
-            if (globalFilters.modern) params.set('Modern', 'true');
-            if (globalFilters.new) params.set('New', 'true');
-            if (globalFilters.seaview) params.set('SeaView', 'true');
-            if (globalFilters.investment) params.set('Investment', 'true');
+
+            // Build features array with correct ParamName values
+            const features = [];
+            
+            // Add quick filter features using correct ParamName values
+            if (globalFilters.beach) features.push('1Setting1'); // Beachfront
+            if (globalFilters.golf) features.push('1Setting2'); // Frontline Golf
+            if (globalFilters.exclusive) features.push('1Category8'); // Luxury
+            if (globalFilters.modern) features.push('1Category14'); // Contemporary
+            if (globalFilters.new) features.push('1Category15'); // New Development
+            if (globalFilters.seaview) features.push('1Views1'); // Sea Views
+            if (globalFilters.investment) features.push('1Category7'); // Investment
+
+            // Add other features from the features filter
+            if (globalFilters.features && globalFilters.features !== 'any') {
+                const additionalFeatures = globalFilters.features.split(',');
+                features.push(...additionalFeatures);
+            }
+
+            // Add features parameter if any features are selected
+            if (features.length > 0) {
+                params.set('Features', features.join(','));
+            }
 
             // Add advanced filters with correct parameter names
-            if (globalFilters.features && globalFilters.features !== 'any') params.set('Features', globalFilters.features);
             if (globalFilters.sortOrder && globalFilters.sortOrder !== 'default') params.set('SortOrder', globalFilters.sortOrder);
 
+            // Add reference filter (rsoref parameter)
+            if (globalFilters.reference && globalFilters.reference.trim() !== '') {
+                params.set('rsoref', globalFilters.reference.trim());
+            }
+
             const apiUrl = `${this.config.apiUrl}?${params.toString()}`;
+            
+            console.log('API Call Debug:', {
+                globalFiltersLocation: globalFilters.location,
+                locationParam: params.get('Location'),
+                fullApiUrl: apiUrl
+            });
 
             const response = await fetch(apiUrl, {
                 method: 'GET',
@@ -762,11 +973,16 @@ class SearchByMap {
             this.totalPages = 0;
             this.displayProperties();
         } finally {
+            console.log('[LOADPROPERTIES DEBUG] In finally block, hiding loader and setting isLoading to false');
             // Hide loader
             if (window.hideGlobalLoader) {
+                console.log('[LOADPROPERTIES DEBUG] Calling window.hideGlobalLoader()');
                 window.hideGlobalLoader();
+            } else {
+                console.log('[LOADPROPERTIES DEBUG] window.hideGlobalLoader not found!');
             }
             this.isLoading = false;
+            console.log('[LOADPROPERTIES DEBUG] Set isLoading to false, loadProperties complete');
         }
     }
 
@@ -1025,11 +1241,17 @@ class SearchByMap {
     }
 
     updateFilters(newFilters) {
+        console.log('[UPDATEFILTERS DEBUG] Called with:', newFilters);
+        console.log('[UPDATEFILTERS DEBUG] Current globalFilters before update:', JSON.parse(JSON.stringify(globalFilters)));
+        
         debug('Updating filters:', newFilters);
 
         // Show loading indicator
+        console.log('[UPDATEFILTERS DEBUG] Showing global loader');
         if (window.showGlobalLoader) {
             window.showGlobalLoader();
+        } else {
+            console.log('[UPDATEFILTERS DEBUG] window.showGlobalLoader not found!');
         }
 
         // Only update filters that are provided in newFilters
@@ -1041,28 +1263,67 @@ class SearchByMap {
             }
         });
 
+        // If the location was changed by the user (via UI interaction), clear the
+        // initial URL-driven flags so that subsequent overlay updates and URL
+        // construction use the *new* location instead of the one that came from
+        // the page load.
+        if (Object.prototype.hasOwnProperty.call(newFilters, 'location')) {
+            this.locationSetFromUrl = false;
+            this.originalLocationParam = null;
+            this.mainLocationForUI = null;
+            console.log('[UPDATEFILTERS DEBUG] location changed by user → reset URL flags');
+        }
+
+        console.log('[UPDATEFILTERS DEBUG] globalFilters after update:', JSON.parse(JSON.stringify(globalFilters)));
+
         // Update URL parameters
+        console.log('[UPDATEFILTERS DEBUG] Updating URL parameters');
         this.updateUrlWithFilters();
         
-        // Use the SearchByMap instance to load properties
-        if (this.searchByMap) {
-            this.searchByMap.debouncedLoadProperties(1)
-                .then(() => {
-                    // Hide loading indicator when properties are loaded
-                    if (window.hideGlobalLoader) {
-                        window.hideGlobalLoader();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading properties:', error);
-                    // Hide loading indicator even if there's an error
-                    if (window.hideGlobalLoader) {
-                        window.hideGlobalLoader();
-                    }
-                });
-        } else {
-            console.error('SearchByMap instance not found');
+        // Load properties directly since this is the SearchByMap class
+        console.log('[UPDATEFILTERS DEBUG] About to call debouncedLoadProperties');
+        console.log('[UPDATEFILTERS DEBUG] this.debouncedLoadProperties exists:', typeof this.debouncedLoadProperties);
+        
+        this.debouncedLoadProperties(1, 'updateFilters')
+            .then(() => {
+                console.log('[UPDATEFILTERS DEBUG] Properties loaded successfully, hiding loader');
+                // Hide loading indicator when properties are loaded
+                if (window.hideGlobalLoader) {
+                    window.hideGlobalLoader();
+                } else {
+                    console.log('[UPDATEFILTERS DEBUG] window.hideGlobalLoader not found!');
+                }
+            })
+            .catch(error => {
+                console.error('[UPDATEFILTERS DEBUG] Error loading properties:', error);
+                // Hide loading indicator even if there's an error
+                if (window.hideGlobalLoader) {
+                    window.hideGlobalLoader();
+                } else {
+                    console.log('[UPDATEFILTERS DEBUG] window.hideGlobalLoader not found in error handler!');
+                }
+            });
+    }
+
+    // Helper method to load properties with proper loading indicator
+    async loadPropertiesWithLoader(page = 1) {
+        console.log('[LOADWITHLOADER DEBUG] Called with page:', page);
+        
+        // Show loading indicator
+        if (window.showGlobalLoader) {
+            console.log('[LOADWITHLOADER DEBUG] Showing global loader');
+            window.showGlobalLoader();
+        }
+
+        try {
+            await this.loadProperties(page);
+            console.log('[LOADWITHLOADER DEBUG] Properties loaded successfully');
+        } catch (error) {
+            console.error('[LOADWITHLOADER DEBUG] Error loading properties:', error);
+        } finally {
+            // Hide loading indicator
             if (window.hideGlobalLoader) {
+                console.log('[LOADWITHLOADER DEBUG] Hiding global loader');
                 window.hideGlobalLoader();
             }
         }
@@ -1127,6 +1388,8 @@ class SearchByMap {
                 key === 'MaxSize' ||
                 key === 'Beds' ||
                 key === 'Baths' ||
+                key === 'rsoref' ||
+                key === 'reference' ||
                 key === 'beach' ||
                 key === 'golf' ||
                 key === 'exclusive' ||
@@ -1166,9 +1429,14 @@ class SearchByMap {
 
         // Add other filters with correct case and comma separation for multiple values
         if (globalFilters.location) {
-            const locations = Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location];
-            if (locations.length > 0) {
-                urlParams.set('Location', locations.join(','));
+            // If location was set from URL, preserve the original parameter
+            if (this.locationSetFromUrl && this.originalLocationParam) {
+                urlParams.set('Location', this.originalLocationParam);
+            } else {
+                const locations = Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location];
+                if (locations.length > 0) {
+                    urlParams.set('Location', locations.join(','));
+                }
             }
         }
         if (globalFilters.propertyType) {
@@ -1200,6 +1468,11 @@ class SearchByMap {
             if (bathrooms.length > 0) {
                 urlParams.set('Baths', bathrooms.join(','));
             }
+        }
+
+        // Add reference filter to URL
+        if (globalFilters.reference && globalFilters.reference.trim() !== '') {
+            urlParams.set('rsoref', globalFilters.reference.trim());
         }
 
         // Update URL without reloading the page
@@ -1294,9 +1567,6 @@ class SearchByMap {
                 }
             });
 
-            // Initialize filters from URL parameters
-            this.initializeFiltersFromUrl();
-
             // Add map movement detection
             if (this.map) {
                 let mapMoveTimeout;
@@ -1339,32 +1609,40 @@ class SearchByMap {
                         }
                         if (!arraysEqual(citiesInView, lastVisibleCities)) {
                             lastVisibleCities = citiesInView.slice();
-                            globalFilters.location = citiesInView;
-                            // Update query params
-                            if (typeof this.updateUrlWithFilters === 'function') {
-                                this.updateUrlWithFilters();
-                            } else if (window.searchByMap && typeof window.searchByMap.updateUrlWithFilters === 'function') {
-                                window.searchByMap.updateUrlWithFilters();
+                            
+                            // Don't override location if it was set from URL
+                            if (!this.locationSetFromUrl) {
+                                globalFilters.location = citiesInView;
+                                // Update query params
+                                if (typeof this.updateUrlWithFilters === 'function') {
+                                    this.updateUrlWithFilters();
+                                } else if (window.searchByMap && typeof window.searchByMap.updateUrlWithFilters === 'function') {
+                                    window.searchByMap.updateUrlWithFilters();
+                                }
                             }
-                            // Update location filter UI
-                            if (typeof this.updateCheckboxesFromFilters === 'function') {
-                                this.updateCheckboxesFromFilters(globalFilters);
-                            } else if (window.searchByMap && typeof window.searchByMap.updateCheckboxesFromFilters === 'function') {
-                                window.searchByMap.updateCheckboxesFromFilters(globalFilters);
-                            }
-                            if (window.showGlobalLoader) {
-                                window.showGlobalLoader();
-                                isMapLoading = true;
-                                disableMapMovement();
-                            }
-                            try {
-                                await this.loadProperties(1);
-                            } catch (error) {
-                                console.error('Error loading properties:', error);
-                            } finally {
-                                if (window.hideGlobalLoader) window.hideGlobalLoader();
-                                isMapLoading = false;
-                                enableMapMovement();
+                            
+                            // Only update UI and reload properties if location wasn't set from URL
+                            if (!this.locationSetFromUrl) {
+                                // Update location filter UI
+                                if (typeof this.updateCheckboxesFromFilters === 'function') {
+                                    this.updateCheckboxesFromFilters(globalFilters);
+                                } else if (window.searchByMap && typeof window.searchByMap.updateCheckboxesFromFilters === 'function') {
+                                    window.searchByMap.updateCheckboxesFromFilters(globalFilters);
+                                }
+                                if (window.showGlobalLoader) {
+                                    window.showGlobalLoader();
+                                    isMapLoading = true;
+                                    disableMapMovement();
+                                }
+                                try {
+                                    await this.loadProperties(1);
+                                } catch (error) {
+                                    console.error('Error loading properties:', error);
+                                } finally {
+                                    if (window.hideGlobalLoader) window.hideGlobalLoader();
+                                    isMapLoading = false;
+                                    enableMapMovement();
+                                }
                             }
                         } else {
                         }
@@ -1444,23 +1722,39 @@ class SearchByMap {
             // Location filter - ensure single selection
             const locationFilter = document.querySelector('.location-filter');
             if (locationFilter) {
-                // Set initial value to Málaga
-                locationFilter.value = 'Málaga';
-                globalFilters.location = 'Málaga';
+                console.log('setupFilterControls - Location Debug:', {
+                    locationSetFromUrl: this.locationSetFromUrl,
+                    currentGlobalLocation: globalFilters.location,
+                    willSetToMalaga: !this.locationSetFromUrl,
+                    originalLocationParam: this.originalLocationParam
+                });
                 
-                // Add initial city overlay
-                this.updateCityOverlays(Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location]);
+                // Only set initial value to Málaga if location wasn't set from URL
+                if (!this.locationSetFromUrl) {
+                    locationFilter.value = 'Málaga';
+                    globalFilters.location = 'Málaga';
+                    
+                    // Add initial city overlay
+                    this.updateCityOverlays(Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location]);
+                }
                 
                 locationFilter.addEventListener('change', (e) => {
+                    console.log('[DROPDOWN DEBUG] Location dropdown changed:', e.target.value);
+                    
                     // Only allow single location selection
                     const newLocation = e.target.value;
                     globalFilters.location = newLocation;
+                    
+                    console.log('[DROPDOWN DEBUG] Set globalFilters.location to:', globalFilters.location);
                     
                     // Update city overlay
                     this.updateCityOverlays(Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location]);
                     
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    
+                    // Use the proper loading mechanism with global loader
+                    console.log('[DROPDOWN DEBUG] Calling updateFilters instead of loadProperties directly');
+                    this.updateFilters({ location: newLocation });
                 });
             }
 
@@ -1471,7 +1765,7 @@ class SearchByMap {
                     const value = e.target.value;
                     globalFilters.propertyType = value === 'any' ? '' : value;
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    this.loadPropertiesWithLoader(1);
                 });
             }
 
@@ -1483,7 +1777,7 @@ class SearchByMap {
                     const value = e.target.value;
                     globalFilters.minPrice = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    this.loadPropertiesWithLoader(1);
                 });
             }
             if (maxPriceFilter) {
@@ -1491,7 +1785,7 @@ class SearchByMap {
                     const value = e.target.value;
                     globalFilters.maxPrice = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    this.loadPropertiesWithLoader(1);
                 });
             }
 
@@ -1657,7 +1951,46 @@ class SearchByMap {
                     
                     // Update global filters based on button state
                     switch (filterType) {
-                        case 'beachfront':
+                        case 'new-development':
+                            globalFilters.new = button.classList.contains('active');
+                            break;
+                        case 'frontline-beach':
+                            globalFilters.beach = button.classList.contains('active');
+                            break;
+                        case 'frontline-golf':
+                            globalFilters.golf = button.classList.contains('active');
+                            break;
+                        case 'exclusive-offers':
+                            globalFilters.exclusive = button.classList.contains('active');
+                            break;
+                        case 'modern':
+                            globalFilters.modern = button.classList.contains('active');
+                            break;
+                        case 'frontline-beach':
+                    button.classList.toggle('active', !!filters.beach);
+                    break;
+                case 'frontline-golf':
+                    button.classList.toggle('active', !!filters.golf);
+                    break;
+                case 'exclusive-offers':
+                    button.classList.toggle('active', !!filters.exclusive);
+                    break;
+                case 'modern':
+                    button.classList.toggle('active', !!filters.modern);
+                    break;
+                case 'frontline-beach':
+                    button.classList.toggle('active', !!filters.beach);
+                    break;
+                case 'frontline-golf':
+                    button.classList.toggle('active', !!filters.golf);
+                    break;
+                case 'exclusive-offers':
+                    button.classList.toggle('active', !!filters.exclusive);
+                    break;
+                case 'modern':
+                    button.classList.toggle('active', !!filters.modern);
+                    break;
+                case 'beachfront':
                             globalFilters.beach = button.classList.contains('active');
                             break;
                         case 'golf':
@@ -1665,9 +1998,6 @@ class SearchByMap {
                             break;
                         case 'luxury':
                             globalFilters.exclusive = button.classList.contains('active');
-                            break;
-                        case 'new-development':
-                            globalFilters.new = button.classList.contains('active');
                             break;
                         case 'sea-view':
                             globalFilters.seaview = button.classList.contains('active');
@@ -1682,9 +2012,6 @@ class SearchByMap {
                     this.loadProperties(1);
                 });
             });
-
-            // Initialize filters from URL
-            this.initializeFiltersFromUrl();
 
             // Sort filter - handle checkboxes
             const sortCheckboxes = document.querySelectorAll('input[name="sort"]');
@@ -1819,21 +2146,59 @@ class SearchByMap {
 
     initializeFiltersFromUrl() {
         const urlParams = new URLSearchParams(window.location.search);
+        
+        console.log('URL Debug:', {
+            fullUrl: window.location.href,
+            search: window.location.search,
+            hasLocation: urlParams.has('Location'),
+            locationRaw: urlParams.get('Location'),
+            allParams: Object.fromEntries(urlParams.entries())
+        });
+        
+        console.log('Before processing - globalFilters.location:', globalFilters.location);
 
         // Location - ensure single selection
+        console.log('Checking for Location param:', urlParams.has('Location'), urlParams.get('Location'));
         if (urlParams.has('Location')) {
+            // Set flag that location came from URL
+            this.locationSetFromUrl = true;
+            this.originalLocationParam = urlParams.get('Location');
+            
             const locationFilter = document.querySelector('.location-filter');
+            console.log('Location filter element found:', !!locationFilter, locationFilter);
+            
+            // Always process location from URL, even if UI element isn't found
+            const locationValue = urlParams.get('Location');
+            
+            // Parse location parameter to handle comma-separated values
+            const locations = locationValue.split(',').map(loc => decodeURIComponent(loc.trim()));
+            const mainLocation = locations[0]; // Use first location for UI display
+            this.mainLocationForUI = mainLocation;
+            
+            // Set global filter to full array for API calls
+            globalFilters.location = locations;
+            
+            console.log('URL Location processing:', {
+                originalParam: this.originalLocationParam,
+                parsedLocations: locations,
+                mainLocation: mainLocation,
+                globalFiltersLocation: globalFilters.location
+            });
+            
+            console.log('After setting - globalFilters.location:', globalFilters.location);
+            
             if (locationFilter) {
-                const locationValue = urlParams.get('Location');
-                locationFilter.value = locationValue;
-                globalFilters.location = locationValue;
-                
-                // Find and check the corresponding checkbox
-                const locationCheckbox = document.querySelector(`input[name="location"][value="${locationValue}"]`);
+                // Set UI to show main location
+                locationFilter.value = mainLocation;
+            }
+            
+            // Check all corresponding checkboxes for all locations
+            locations.forEach(loc => {
+                const locationCheckbox = document.querySelector(`input[name="location"][value="${loc}"]`);
                 if (locationCheckbox) {
                     locationCheckbox.checked = true;
                 }
-            }
+            });
         } else {
             // If no location in URL, set to Málaga
             const locationFilter = document.querySelector('.location-filter');
@@ -1971,7 +2336,22 @@ class SearchByMap {
         }
 
         // After setting location from URL, update overlays
-        this.updateCityOverlays(Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location]);
+        console.log('[DEBUG] About to call updateCityOverlays with globalFilters.location:', globalFilters.location);
+        const locationsForOverlay = Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location];
+        console.log('[DEBUG] Processed locations for overlay:', locationsForOverlay);
+        this.updateCityOverlays(locationsForOverlay);
+
+        // Reference filter
+        if (urlParams.has('rsoref') || urlParams.has('reference')) {
+            const referenceValue = urlParams.get('rsoref') || urlParams.get('reference');
+            const referenceInput = document.getElementById('reference-input');
+            if (referenceInput && referenceValue) {
+                referenceInput.value = referenceValue;
+                globalFilters.reference = referenceValue;
+            }
+        }
+
+        // Quick filters
     }
 
     showTooltip(content, latlng) {
@@ -2048,7 +2428,51 @@ class SearchByMap {
                 let isActive = false;
                 
                 switch (filterType) {
-                    case 'beachfront':
+                    case 'new-development':
+                        isActive = urlParams.has('new') || globalFilters.new;
+                        globalFilters.new = isActive;
+                        break;
+                    case 'frontline-beach':
+                        isActive = urlParams.has('beach') || globalFilters.beach;
+                        globalFilters.beach = isActive;
+                        break;
+                    case 'frontline-golf':
+                        isActive = urlParams.has('golf') || globalFilters.golf;
+                        globalFilters.golf = isActive;
+                        break;
+                    case 'exclusive-offers':
+                        isActive = urlParams.has('exclusive') || globalFilters.exclusive;
+                        globalFilters.exclusive = isActive;
+                        break;
+                    case 'modern':
+                        isActive = urlParams.has('modern') || globalFilters.modern;
+                        globalFilters.modern = isActive;
+                        break;
+                    case 'frontline-beach':
+                    button.classList.toggle('active', !!filters.beach);
+                    break;
+                case 'frontline-golf':
+                    button.classList.toggle('active', !!filters.golf);
+                    break;
+                case 'exclusive-offers':
+                    button.classList.toggle('active', !!filters.exclusive);
+                    break;
+                case 'modern':
+                    button.classList.toggle('active', !!filters.modern);
+                    break;
+                case 'frontline-beach':
+                    button.classList.toggle('active', !!filters.beach);
+                    break;
+                case 'frontline-golf':
+                    button.classList.toggle('active', !!filters.golf);
+                    break;
+                case 'exclusive-offers':
+                    button.classList.toggle('active', !!filters.exclusive);
+                    break;
+                case 'modern':
+                    button.classList.toggle('active', !!filters.modern);
+                    break;
+                case 'beachfront':
                         isActive = urlParams.has('beach') || globalFilters.beach;
                         globalFilters.beach = isActive;
                         break;
@@ -2059,10 +2483,6 @@ class SearchByMap {
                     case 'luxury':
                         isActive = urlParams.has('exclusive') || globalFilters.exclusive;
                         globalFilters.exclusive = isActive;
-                        break;
-                    case 'new-development':
-                        isActive = urlParams.has('new') || globalFilters.new;
-                        globalFilters.new = isActive;
                         break;
                     case 'sea-view':
                         isActive = urlParams.has('seaview') || globalFilters.seaview;
@@ -2103,7 +2523,7 @@ class SearchByMap {
         return `
             <div class="property-popup">
                 <div class="property-popup-image">
-                    <img src="${property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC'}" alt="${property.title}">
+                    <img src="${property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC'}" alt="${property.title}">
                 </div>
                 <div class="property-popup-content">
                     <div class="price">${this.formatPrice(property.price)}</div>
@@ -2127,7 +2547,7 @@ class SearchByMap {
         card.className = 'property-card';
         card.dataset.propertyId = property.id;
         
-        const imageUrl = property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC';
+        const imageUrl = property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC';
     
     // Ensure property URL is properly constructed
     const propertyUrl = property.url || `/property/${property.reference}`;
@@ -2138,8 +2558,8 @@ class SearchByMap {
         </div>
         <div class="property-details">
         <div class="property-title-container"><div class="property-title">${property.location}</div> 
-        <div class="property-price">${this.formatPrice(property.price)}</div>
         </div>
+        <div class="property-price">${this.formatPrice(property.price)}</div>
             
 
             <div class="property-description">${property.description.length > 80 ? property.description.substring(0, 80) + '...' : property.description}</div>
@@ -2319,6 +2739,18 @@ class SearchByMap {
             const filterType = button.dataset.filter;
             
             switch (filterType) {
+                case 'frontline-beach':
+                    button.classList.toggle('active', !!filters.beach);
+                    break;
+                case 'frontline-golf':
+                    button.classList.toggle('active', !!filters.golf);
+                    break;
+                case 'exclusive-offers':
+                    button.classList.toggle('active', !!filters.exclusive);
+                    break;
+                case 'modern':
+                    button.classList.toggle('active', !!filters.modern);
+                    break;
                 case 'beachfront':
                     button.classList.toggle('active', !!filters.beach);
                     break;
@@ -2381,7 +2813,7 @@ class SearchByMap {
         // Update URL and reload properties
         this.updateUrlWithFilters();
         // Use debounced version to prevent double loading
-        this.debouncedLoadProperties(1);
+        this.debouncedLoadProperties(1, 'updateFiltersFromVisibleCities');
 
         // Remove city overlay
         this.removeCityOverlay();
@@ -2422,6 +2854,17 @@ class SearchByMap {
 
     updateFiltersFromVisibleCities() {
         if (this.visibleCities.size === 0 || this.isMapUpdating) return;
+        
+        // Don't auto-update location if it was set from URL
+        if (this.locationSetFromUrl) {
+            console.log('Skipping automatic location update - location was set from URL');
+            // Still update overlays but use main location for UI display
+            const displayLocation = this.mainLocationForUI || (Array.isArray(globalFilters.location) ? globalFilters.location[0] : globalFilters.location);
+            this.updateCityOverlays([displayLocation]);
+            // Don't call updateUrlWithFilters or change globalFilters.location
+            return;
+        }
+        
         // Set updating state
         this.isMapUpdating = true;
         // If only one city is visible, update the location filter
@@ -2592,8 +3035,8 @@ class PropertyFilters {
         this.updateUrlWithFilters();
         
         // Use the SearchByMap instance to load properties
-        if (this.searchByMap) {
-            this.searchByMap.debouncedLoadProperties(1)
+        if (window.searchByMap) {
+            window.searchByMap.debouncedLoadProperties(1, 'PropertyFilters.updateFilters')
                 .then(() => {
                     // Hide loading indicator when properties are loaded
                     if (window.hideGlobalLoader) {
@@ -2823,17 +3266,37 @@ class PropertyFilters {
 
         // Location checkboxes
         const locationCheckboxes = document.querySelectorAll('input[name="location"]');
+        console.log('[CHECKBOX DEBUG] Found location checkboxes:', locationCheckboxes.length);
+        
         locationCheckboxes.forEach(checkbox => {
             checkbox.addEventListener('change', (e) => {
+                console.log('[CHECKBOX DEBUG] Location checkbox changed:', {
+                    checkboxId: checkbox.id,
+                    checkboxValue: checkbox.value,
+                    isChecked: checkbox.checked,
+                    event: e
+                });
+                
+                // Reset the URL flag when user manually changes location
+            this.locationSetFromUrl = false;
+                
                 if (checkbox.id === 'location-all') {
+                    console.log('[CHECKBOX DEBUG] "All" checkbox selected');
                     const isChecked = checkbox.checked;
                     locationCheckboxes.forEach(cb => {
                         if (cb.id !== 'location-all') {
                             cb.checked = isChecked;
                         }
                     });
-                    this.updateFilters({ location: 'Málaga' }); // Default to Málaga when "All" is selected
+                    console.log('[CHECKBOX DEBUG] Calling updateFilters with location: Málaga');
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ location: 'Málaga' });
+                    } else {
+                        console.error('[CHECKBOX DEBUG] window.searchByMap.updateFilters not found!');
+                    }
                 } else {
+                    console.log('[CHECKBOX DEBUG] Specific location checkbox selected:', checkbox.value);
                     const allCheckbox = document.getElementById('location-all');
                     if (allCheckbox) {
                         allCheckbox.checked = false;
@@ -2844,9 +3307,16 @@ class PropertyFilters {
                             cb.checked = false;
                         }
                     });
-                    this.updateFilters({ location: checkbox.value });
+                    console.log('[CHECKBOX DEBUG] Calling updateFilters with location:', checkbox.value);
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ location: checkbox.value });
+                    } else {
+                        console.error('[CHECKBOX DEBUG] window.searchByMap.updateFilters not found!');
+                    }
                 }
                 this.updateSelectedText('location');
+                console.log('[CHECKBOX DEBUG] Location checkbox change complete');
             });
         });
 
@@ -2879,7 +3349,10 @@ class PropertyFilters {
                             };
                             return propertyTypeMap[cb.value] || cb.value;
                         });
-                    this.updateFilters({ propertyType: selectedTypes });
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ propertyType: selectedTypes });
+                    }
                 }
                 this.updateSelectedText('property_type');
             });
@@ -2904,10 +3377,13 @@ class PropertyFilters {
                     }
                 }
                 this.updateSelectedText('price');
-                this.updateFilters({
-                    minPrice: parseInt(checkbox.value.split('-')[0]),
-                    maxPrice: parseInt(checkbox.value.split('-')[1])
-                });
+                // Call the SearchByMap instance's updateFilters method
+                if (window.searchByMap && window.searchByMap.updateFilters) {
+                    window.searchByMap.updateFilters({
+                        minPrice: parseInt(checkbox.value.split('-')[0]),
+                        maxPrice: parseInt(checkbox.value.split('-')[1])
+                    });
+                }
             });
         });
 
@@ -2922,7 +3398,10 @@ class PropertyFilters {
                             cb.checked = isChecked;
                         }
                     });
-                    this.updateFilters({ bedrooms: 0 });
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ bedrooms: 0 });
+                    }
                 } else {
                     const allCheckbox = document.getElementById('bedrooms-all');
                     if (allCheckbox) {
@@ -2931,7 +3410,10 @@ class PropertyFilters {
                     const selectedBedrooms = Array.from(bedroomsCheckboxes)
                         .filter(cb => cb.checked && cb.id !== 'bedrooms-all')
                         .map(cb => parseInt(cb.value));
-                    this.updateFilters({ bedrooms: selectedBedrooms });
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ bedrooms: selectedBedrooms });
+                    }
                 }
                 this.updateSelectedText('bedrooms');
             });
@@ -2948,7 +3430,10 @@ class PropertyFilters {
                             cb.checked = isChecked;
                         }
                     });
-                    this.updateFilters({ bathrooms: [] });
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ bathrooms: [] });
+                    }
                 } else {
                     const allCheckbox = document.getElementById('bathrooms-all');
                     if (allCheckbox) {
@@ -2957,7 +3442,10 @@ class PropertyFilters {
                     const selectedBathrooms = Array.from(bathroomsCheckboxes)
                         .filter(cb => cb.checked && cb.id !== 'bathrooms-all')
                         .map(cb => parseInt(cb.value));
-                    this.updateFilters({ bathrooms: selectedBathrooms });
+                    // Call the SearchByMap instance's updateFilters method
+                    if (window.searchByMap && window.searchByMap.updateFilters) {
+                        window.searchByMap.updateFilters({ bathrooms: selectedBathrooms });
+                    }
                 }
                 this.updateSelectedText('bathrooms');
             });
@@ -3240,26 +3728,76 @@ function deterministicOffset(reference, count) {
 }
 
 async function fetchAndDrawBoundary(cityName, map) {
-    // 1. Search for the city
-    const searchUrl = `https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(cityName)}&country=Spain&format=jsonv2&limit=1`;
-    const searchRes = await fetch(searchUrl);
-    const searchData = await searchRes.json();
-    if (!searchData[0] || searchData[0].osm_type !== 'relation') return;
-
-    // 2. Fetch the boundary GeoJSON
-    const osmId = searchData[0].osm_id;
-    const lookupUrl = `https://nominatim.openstreetmap.org/lookup?osm_ids=R${osmId}&format=jsonv2&polygon_geojson=1`;
-    const lookupRes = await fetch(lookupUrl);
-    const lookupData = await lookupRes.json();
-    if (!lookupData[0] || !lookupData[0].geojson) return;
-
-    // 3. Draw on the map
-    L.geoJSON(lookupData[0].geojson, {
-        style: {
-            color: '#EA682F', // orange outline
-            weight: 3,
-            fillColor: '#EA682F',
-            fillOpacity: 0.15
+    console.log(`[BOUNDARY] Attempting to fetch boundary for: ${cityName}`);
+    
+    try {
+        // 1. Search for the city with multiple approaches
+        let searchData = [];
+        
+        // Try city search first
+        let searchUrl = `https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(cityName)}&country=Spain&format=jsonv2&limit=5`;
+        let searchRes = await fetch(searchUrl);
+        searchData = await searchRes.json();
+        
+        // If no results, try general search
+        if (!searchData || searchData.length === 0) {
+            console.log(`[BOUNDARY] City search failed, trying general search for: ${cityName}`);
+            searchUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cityName + ', Spain')}&format=jsonv2&limit=5`;
+            searchRes = await fetch(searchUrl);
+            searchData = await searchRes.json();
         }
-    }).addTo(map);
+        
+        if (!searchData || searchData.length === 0) {
+            console.log(`[BOUNDARY] No results found for: ${cityName}`);
+            return;
+        }
+        
+        console.log(`[BOUNDARY] Found ${searchData.length} results for: ${cityName}`, searchData);
+        
+        // Look for a relation (administrative boundary) first, then way, then node
+        let selectedResult = searchData.find(result => result.osm_type === 'relation') ||
+                           searchData.find(result => result.osm_type === 'way') ||
+                           searchData[0];
+        
+        if (!selectedResult) {
+            console.log(`[BOUNDARY] No suitable result found for: ${cityName}`);
+            return;
+        }
+        
+        console.log(`[BOUNDARY] Selected result for ${cityName}:`, selectedResult);
+        
+        // 2. Fetch the boundary GeoJSON
+        const osmId = selectedResult.osm_id;
+        const osmType = selectedResult.osm_type === 'relation' ? 'R' : 
+                       selectedResult.osm_type === 'way' ? 'W' : 'N';
+        
+        const lookupUrl = `https://nominatim.openstreetmap.org/lookup?osm_ids=${osmType}${osmId}&format=jsonv2&polygon_geojson=1`;
+        console.log(`[BOUNDARY] Fetching boundary from: ${lookupUrl}`);
+        
+        const lookupRes = await fetch(lookupUrl);
+        const lookupData = await lookupRes.json();
+        
+        if (!lookupData || !lookupData[0] || !lookupData[0].geojson) {
+            console.log(`[BOUNDARY] No boundary data found for: ${cityName}`);
+            return;
+        }
+        
+        console.log(`[BOUNDARY] Successfully fetched boundary for: ${cityName}`, lookupData[0]);
+        
+        // 3. Draw on the map
+        const boundary = L.geoJSON(lookupData[0].geojson, {
+            style: {
+                color: '#EA682F', // orange outline
+                weight: 3,
+                fillColor: '#EA682F',
+                fillOpacity: 0.15
+            }
+        }).addTo(map);
+        
+        console.log(`[BOUNDARY] Successfully drew boundary for: ${cityName}`);
+        return boundary;
+        
+    } catch (error) {
+        console.error(`[BOUNDARY] Error fetching boundary for ${cityName}:`, error);
+    }
 }

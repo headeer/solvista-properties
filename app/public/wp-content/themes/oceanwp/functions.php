@@ -1213,7 +1213,7 @@ function oceanwp_register_property_search_map_template($templates)
 add_filter('theme_page_templates', 'oceanwp_register_property_search_map_template');
 
 /**
- * Enqueue scripts and styles for property search map
+ * Enqueue scripts and styles for property search map - Enhanced for Live Sites
  */
 function oceanwp_enqueue_property_search_map_assets()
 {
@@ -1246,7 +1246,7 @@ function oceanwp_enqueue_property_search_map_assets()
 			OCEANWP_THEME_VERSION
 		);
 
-		// Template-specific scripts
+		// Original template scripts (for fallback compatibility)
 		wp_enqueue_script(
 			'property-search-map',
 			OCEANWP_THEME_URI . '/page-templates/property-search-map.js',
@@ -1255,14 +1255,101 @@ function oceanwp_enqueue_property_search_map_assets()
 			true
 		);
 
-		// Localize script with REST API URL
-		wp_localize_script('property-search-map', 'propertySearchMap', array(
-			'restUrl' => rest_url('solvista/v1/properties'),
-			'nonce' => wp_create_nonce('wp_rest')
+		// Enhanced property search script (loads after original for override capability)
+		wp_enqueue_script(
+			'property-search-enhanced',
+			OCEANWP_THEME_URI . '/page-templates/property-search-custom.js',
+			array('jquery', 'leaflet', 'property-search-map'),
+			OCEANWP_THEME_VERSION,
+			true
+		);
+
+		// Localize script with comprehensive configuration for live sites
+		wp_localize_script('property-search-enhanced', 'propertySearchConfig', array(
+			'restUrl' => rest_url(),
+			'nonce' => wp_create_nonce('wp_rest'),
+			'acfEnabled' => function_exists('get_field'),
+			'acfPro' => function_exists('get_field_object') && function_exists('acf_add_local_field_group'),
+			'manualPropertiesCount' => wp_count_posts('property')->publish ?? 0,
+			'adminUrl' => admin_url(),
+			'themeUrl' => get_template_directory_uri(),
+			
+			// Enhanced endpoints configuration
+			'endpoints' => array(
+				'unified' => rest_url('solvista/v1/unified-properties'),
+				'manual' => rest_url('solvista/v1/enhanced-properties'),
+				'api' => rest_url('resales/v1/map-properties'),
+				'locations' => rest_url('resales/v1/get-locations'),
+				'propertyTypes' => rest_url('resales/v1/get-property-types'),
+				'features' => rest_url('resales/v1/get-search-features')
+			),
+			
+			// Data source preferences from admin settings
+			'dataSourcePreference' => get_option('property_data_source_preference', 'unified'),
+			'apiEnabled' => (bool) get_option('property_api_enabled', 1),
+			'manualEnabled' => (bool) get_option('property_manual_enabled', 1),
+			
+			// Environment detection
+			'isLive' => !in_array($_SERVER['HTTP_HOST'], array('localhost', '127.0.0.1', 'local.dev')),
+			'debug' => defined('WP_DEBUG') && WP_DEBUG,
+			
+			// Cache settings for live sites
+			'cacheEnabled' => !defined('WP_DEBUG') || !WP_DEBUG,
+			'cacheDuration' => DAY_IN_SECONDS / 24 // 1 hour cache
 		));
+		
+		// Add inline CSS for enhanced features
+		wp_add_inline_style('property-search-map', '
+			.enhanced-loading-indicator {
+				position: fixed;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				background: rgba(255, 255, 255, 0.95);
+				padding: 20px;
+				border-radius: 8px;
+				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+				z-index: 10000;
+				display: none;
+			}
+			
+			.enhanced-loading-indicator.show {
+				display: block;
+			}
+			
+			.data-source-indicator {
+				background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				color: white;
+				padding: 8px 15px;
+				border-radius: 20px;
+				font-size: 12px;
+				margin: 10px 0;
+				display: inline-block;
+			}
+			
+			.property-enhanced-badge {
+				position: absolute;
+				top: 10px;
+				right: 10px;
+				padding: 4px 8px;
+				border-radius: 12px;
+				font-size: 10px;
+				font-weight: bold;
+				text-transform: uppercase;
+				color: white;
+				z-index: 5;
+			}
+			
+			.property-enhanced-badge.manual {
+				background: linear-gradient(45deg, #2196F3, #21CBF3);
+			}
+			
+			.property-enhanced-badge.api {
+				background: linear-gradient(45deg, #FF9800, #FFB74D);
+			}
+		');
 	}
 }
-add_action('wp_enqueue_scripts', 'oceanwp_enqueue_property_search_map_assets');
 
 /**
  * Register Property Custom Post Type
@@ -1594,3 +1681,670 @@ add_action('rest_api_init', function () {
 
     return $result;
 }
+
+// Include ACF bulk field setup
+$acf_file = get_template_directory() . '/inc/acf-bulk-setup.php';
+if (file_exists($acf_file)) {
+    require_once $acf_file;
+    // Debug: Add visible indicator
+    add_action('wp_head', function() {
+        echo '<!-- ACF bulk setup file included from functions.php -->';
+    });
+} else {
+    error_log('ACF bulk setup file not found at: ' . $acf_file);
+}
+
+// Include test properties creation file
+$test_properties_file = get_template_directory() . '/inc/create-test-properties.php';
+if (file_exists($test_properties_file)) {
+    require_once $test_properties_file;
+    error_log('Test properties file included successfully');
+} else {
+    error_log('Test properties file not found at: ' . $test_properties_file);
+}
+
+/**
+ * Enhanced REST API endpoint for properties that supports ACF Pro fields
+ */
+function oceanwp_register_enhanced_properties_endpoint()
+{
+	register_rest_route('solvista/v1', '/enhanced-properties', array(
+		'methods' => 'GET',
+		'callback' => 'oceanwp_get_enhanced_properties',
+		'permission_callback' => '__return_true'
+	));
+}
+add_action('rest_api_init', 'oceanwp_register_enhanced_properties_endpoint');
+
+/**
+ * Get enhanced properties with ACF Pro field support
+ */
+function oceanwp_get_enhanced_properties($request)
+{
+	$params = $request->get_params();
+	
+	// Build meta query for ACF fields
+	$meta_query = array('relation' => 'AND');
+	
+	// Location filter (ACF field: location)
+	if (!empty($params['location']) && $params['location'] !== 'all') {
+		$meta_query[] = array(
+			'key' => 'location',
+			'value' => $params['location'],
+			'compare' => 'LIKE'
+		);
+	}
+	
+	// Property type filter (ACF field: type)
+	if (!empty($params['property_type']) && $params['property_type'] !== 'all') {
+		$meta_query[] = array(
+			'key' => 'type',
+			'value' => $params['property_type'],
+			'compare' => 'LIKE'
+		);
+	}
+	
+	// Bedroom filter (ACF field: beds)
+	if (!empty($params['bedrooms'])) {
+		$meta_query[] = array(
+			'key' => 'beds',
+			'value' => intval($params['bedrooms']),
+			'compare' => '>=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	// Bathroom filter (ACF field: baths)
+	if (!empty($params['bathrooms'])) {
+		$meta_query[] = array(
+			'key' => 'baths',
+			'value' => intval($params['bathrooms']),
+			'compare' => '>=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	// Price filters (ACF field: sale_price)
+	if (!empty($params['min_price'])) {
+		$meta_query[] = array(
+			'key' => 'sale_price',
+			'value' => intval($params['min_price']),
+			'compare' => '>=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	if (!empty($params['max_price'])) {
+		$meta_query[] = array(
+			'key' => 'sale_price',
+			'value' => intval($params['max_price']),
+			'compare' => '<=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	// Size filters (ACF field: built_sqm)
+	if (!empty($params['min_size'])) {
+		$meta_query[] = array(
+			'key' => 'built_sqm',
+			'value' => intval($params['min_size']),
+			'compare' => '>=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	if (!empty($params['max_size'])) {
+		$meta_query[] = array(
+			'key' => 'built_sqm',
+			'value' => intval($params['max_size']),
+			'compare' => '<=',
+			'type' => 'NUMERIC'
+		);
+	}
+	
+	// Quick features filters (ACF field: quick_features)
+	$quick_feature_filters = array('frontline_beach', 'frontline_golf', 'sea_views', 'pool', 'luxury', 'investment', 'new_construction', 'renovation_required');
+	
+	foreach ($quick_feature_filters as $feature) {
+		if (!empty($params[$feature]) && $params[$feature] === 'true') {
+			$meta_query[] = array(
+				'key' => 'quick_features',
+				'value' => $feature,
+				'compare' => 'LIKE'
+			);
+		}
+	}
+	
+	// Query arguments
+	$args = array(
+		'post_type' => 'property',
+		'posts_per_page' => !empty($params['per_page']) ? intval($params['per_page']) : -1,
+		'paged' => !empty($params['page']) ? intval($params['page']) : 1,
+		'post_status' => 'publish',
+		'meta_query' => $meta_query
+	);
+	
+	// Sorting
+	if (!empty($params['sort_order'])) {
+		switch ($params['sort_order']) {
+			case 'price-asc':
+				$args['meta_key'] = 'sale_price';
+				$args['orderby'] = 'meta_value_num';
+				$args['order'] = 'ASC';
+				break;
+			case 'price-desc':
+				$args['meta_key'] = 'sale_price';
+				$args['orderby'] = 'meta_value_num';
+				$args['order'] = 'DESC';
+				break;
+			case 'size-asc':
+				$args['meta_key'] = 'built_sqm';
+				$args['orderby'] = 'meta_value_num';
+				$args['order'] = 'ASC';
+				break;
+			case 'size-desc':
+				$args['meta_key'] = 'built_sqm';
+				$args['orderby'] = 'meta_value_num';
+				$args['order'] = 'DESC';
+				break;
+			case 'newest':
+				$args['orderby'] = 'date';
+				$args['order'] = 'DESC';
+				break;
+			default:
+				$args['orderby'] = 'date';
+				$args['order'] = 'DESC';
+		}
+	}
+	
+	$query = new WP_Query($args);
+	$properties = array();
+	
+	if ($query->have_posts()) {
+		while ($query->have_posts()) {
+			$query->the_post();
+			$post_id = get_the_ID();
+			
+			// Get ACF fields
+			$acf_fields = get_fields($post_id);
+			
+			// Build property data structure compatible with the map system
+			$property = array(
+				'id' => $post_id,
+				'title' => get_the_title(),
+				'url' => get_permalink(),
+				'description' => get_the_excerpt() ?: wp_trim_words(get_the_content(), 25),
+				'thumbnail' => get_the_post_thumbnail_url($post_id, 'medium'),
+				'images' => array(),
+				'source' => 'manual', // Identify as manual property
+				
+				// Location data
+				'location' => $acf_fields['location'] ?? '',
+				'address' => array(
+					'address_1' => $acf_fields['address_1'] ?? '',
+					'address_2' => $acf_fields['address_2'] ?? '',
+					'post_code' => $acf_fields['post_code'] ?? ''
+				),
+				'latitude' => floatval($acf_fields['gps_x'] ?? 0),
+				'longitude' => floatval($acf_fields['gps_y'] ?? 0),
+				
+				// Property details
+				'type' => $acf_fields['type'] ?? '',
+				'subtype' => $acf_fields['subtype'] ?? '',
+				'bedrooms' => intval($acf_fields['beds'] ?? 0),
+				'bathrooms' => intval($acf_fields['baths'] ?? 0),
+				'propertySize' => intval($acf_fields['built_sqm'] ?? 0),
+				'terrace' => intval($acf_fields['terrace_sqm'] ?? 0),
+				'garden_plot' => intval($acf_fields['garden_plot_sqm'] ?? 0),
+				'floor' => intval($acf_fields['floor'] ?? 0),
+				'levels' => intval($acf_fields['levels'] ?? 0),
+				'year' => $acf_fields['completion_year'] ?? '',
+				'completed' => $acf_fields['completed'] ?? '',
+				
+				// Pricing
+				'price' => intval($acf_fields['sale_price'] ?? 0),
+				'currency' => 'EUR',
+				'for_sale' => $acf_fields['for_sale'] ?? false,
+				'commission' => intval($acf_fields['commission'] ?? 0),
+				'community_fees' => intval($acf_fields['community_fees'] ?? 0),
+				'ibi_fees' => intval($acf_fields['ibi_fees'] ?? 0),
+				
+				// Features
+				'quick_features' => $acf_fields['quick_features'] ?? array(),
+				'features' => array(),
+				
+				// Descriptions
+				'descriptions' => array(
+					'en' => $acf_fields['description_en'] ?? '',
+					'es' => $acf_fields['description_es'] ?? '',
+					'pl' => $acf_fields['description_pl'] ?? ''
+				),
+				
+				// Media
+				'virtual_tour' => $acf_fields['virtual_tours']['virtual_tour_url'] ?? '',
+				'video_tour' => $acf_fields['virtual_tours']['video_tour_url'] ?? '',
+				
+				// Contact info
+				'contacts' => array(
+					'owner' => $acf_fields['owner_1'] ?? '',
+					'key_status' => $acf_fields['key_status'] ?? '',
+					'key_id' => $acf_fields['key_id'] ?? ''
+				),
+				
+				// Additional data for map display
+				'dateAdded' => get_the_date('Y-m-d', $post_id),
+				'reference' => 'MAN-' . $post_id // Manual property reference
+			);
+			
+			// Process gallery images
+			if (!empty($acf_fields['property_gallery'])) {
+				foreach ($acf_fields['property_gallery'] as $image) {
+					$property['images'][] = array(
+						'url' => $image['sizes']['medium'] ?? $image['url'],
+						'fullUrl' => $image['url'],
+						'caption' => $image['caption'] ?? ''
+					);
+				}
+			}
+			
+			// Set thumbnail from gallery if not set
+			if (empty($property['thumbnail']) && !empty($property['images'])) {
+				$property['thumbnail'] = $property['images'][0]['url'];
+			}
+			
+			// Process flexible content features
+			if (!empty($acf_fields['property_features'])) {
+				foreach ($acf_fields['property_features'] as $feature_group) {
+					$layout = $feature_group['acf_fc_layout'] ?? '';
+					
+					switch ($layout) {
+						case 'location_setting':
+							if (!empty($feature_group['location_features'])) {
+								$property['features'] = array_merge($property['features'], $feature_group['location_features']);
+							}
+							break;
+						case 'property_views':
+							if (!empty($feature_group['views'])) {
+								$property['features'] = array_merge($property['features'], array_map(function($view) {
+									return $view . '_view';
+								}, $feature_group['views']));
+							}
+							break;
+						case 'pool_outdoor':
+							if (!empty($feature_group['pool_type'])) {
+								$property['features'] = array_merge($property['features'], $feature_group['pool_type']);
+							}
+							if (!empty($feature_group['garden_features'])) {
+								$property['features'] = array_merge($property['features'], $feature_group['garden_features']);
+							}
+							break;
+						case 'security_parking':
+							if (!empty($feature_group['security_features'])) {
+								$property['features'] = array_merge($property['features'], $feature_group['security_features']);
+							}
+							if (!empty($feature_group['parking_features'])) {
+								$property['features'] = array_merge($property['features'], $feature_group['parking_features']);
+							}
+							break;
+					}
+				}
+			}
+			
+			$properties[] = $property;
+		}
+	}
+	
+	wp_reset_postdata();
+	
+	// Return response with pagination info
+	return array(
+		'properties' => $properties,
+		'pagination' => array(
+			'total' => $query->found_posts,
+			'pages' => $query->max_num_pages,
+			'current_page' => $query->get('paged') ?: 1,
+			'per_page' => $query->get('posts_per_page')
+		),
+		'source' => 'manual'
+	);
+}
+
+/**
+ * Unified endpoint that combines API and manual properties
+ */
+function oceanwp_register_unified_properties_endpoint()
+{
+	register_rest_route('solvista/v1', '/unified-properties', array(
+		'methods' => 'GET',
+		'callback' => 'oceanwp_get_unified_properties',
+		'permission_callback' => '__return_true'
+	));
+}
+add_action('rest_api_init', 'oceanwp_register_unified_properties_endpoint');
+
+/**
+ * Get unified properties from both API and manual sources
+ */
+function oceanwp_get_unified_properties($request)
+{
+	$params = $request->get_params();
+	$all_properties = array();
+	
+	// Get manual properties (ACF)
+	$manual_response = oceanwp_get_enhanced_properties($request);
+	$manual_properties = $manual_response['properties'] ?? array();
+	
+	// Get API properties (existing resales function)
+	if (function_exists('get_resales_properties')) {
+		$api_response = get_resales_properties($request);
+		$api_properties = array();
+		
+		if (is_array($api_response) && isset($api_response['properties'])) {
+			$api_properties = $api_response['properties'];
+			
+			// Mark API properties with source
+			foreach ($api_properties as &$property) {
+				$property['source'] = 'api';
+				$property['reference'] = $property['reference'] ?? 'API-' . $property['id'];
+			}
+		}
+		
+		$all_properties = array_merge($manual_properties, $api_properties);
+	} else {
+		$all_properties = $manual_properties;
+	}
+	
+	// Apply unified sorting if requested
+	if (!empty($params['sort_order']) && count($all_properties) > 0) {
+		usort($all_properties, function($a, $b) use ($params) {
+			switch ($params['sort_order']) {
+				case 'price-asc':
+					return intval($a['price'] ?? 0) - intval($b['price'] ?? 0);
+				case 'price-desc':
+					return intval($b['price'] ?? 0) - intval($a['price'] ?? 0);
+				case 'size-asc':
+					return intval($a['propertySize'] ?? 0) - intval($b['propertySize'] ?? 0);
+				case 'size-desc':
+					return intval($b['propertySize'] ?? 0) - intval($a['propertySize'] ?? 0);
+				case 'newest':
+					return strtotime($b['dateAdded'] ?? '1970-01-01') - strtotime($a['dateAdded'] ?? '1970-01-01');
+				default:
+					return 0;
+			}
+		});
+	}
+	
+	// Apply pagination to combined results
+	$per_page = !empty($params['per_page']) ? intval($params['per_page']) : 40;
+	$page = !empty($params['page']) ? intval($params['page']) : 1;
+	$offset = ($page - 1) * $per_page;
+	
+	$total_properties = count($all_properties);
+	$paged_properties = array_slice($all_properties, $offset, $per_page);
+	
+	return array(
+		'properties' => $paged_properties,
+		'pagination' => array(
+			'total' => $total_properties,
+			'pages' => ceil($total_properties / $per_page),
+			'current_page' => $page,
+			'per_page' => $per_page
+		),
+		'sources' => array(
+			'manual_count' => count($manual_properties),
+			'api_count' => count($all_properties) - count($manual_properties)
+		)
+	);
+}
+
+/**
+ * Property Data Source Management Admin Page
+ */
+function oceanwp_add_property_admin_menu() {
+    add_submenu_page(
+        'edit.php?post_type=property',
+        'Property Data Sources',
+        'Data Sources',
+        'manage_options',
+        'property-data-sources',
+        'oceanwp_property_data_sources_page'
+    );
+}
+add_action('admin_menu', 'oceanwp_add_property_admin_menu');
+
+/**
+ * Property Data Sources Admin Page
+ */
+function oceanwp_property_data_sources_page() {
+    // Handle form submissions
+    if (isset($_POST['update_sources']) && wp_verify_nonce($_POST['property_sources_nonce'], 'update_property_sources')) {
+        update_option('property_data_source_preference', sanitize_text_field($_POST['data_source_preference']));
+        update_option('property_api_enabled', isset($_POST['api_enabled']) ? 1 : 0);
+        update_option('property_manual_enabled', isset($_POST['manual_enabled']) ? 1 : 0);
+        
+        echo '<div class="notice notice-success"><p>Settings updated successfully!</p></div>';
+    }
+    
+    // Get current settings
+    $data_source_preference = get_option('property_data_source_preference', 'unified');
+    $api_enabled = get_option('property_api_enabled', 1);
+    $manual_enabled = get_option('property_manual_enabled', 1);
+    
+    // Get property counts
+    $manual_count = wp_count_posts('property');
+    $manual_published = isset($manual_count->publish) ? intval($manual_count->publish) : 0;
+    
+    // Check ACF status
+    $acf_active = function_exists('get_field');
+    $acf_pro = function_exists('get_field_object') && function_exists('acf_add_local_field_group');
+    
+    ?>
+    <div class="wrap">
+        <h1>Property Data Sources</h1>
+        
+        <div class="card">
+            <h2>System Status</h2>
+            <table class="form-table">
+                <tr>
+                    <th>ACF Plugin</th>
+                    <td>
+                        <?php if ($acf_active): ?>
+                            <span style="color: green;">✓ Active</span>
+                            <?php if ($acf_pro): ?>
+                                <span style="color: green;">(Pro Version)</span>
+                            <?php else: ?>
+                                <span style="color: orange;">(Free Version - Limited Features)</span>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <span style="color: red;">✗ Not Active</span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Manual Properties</th>
+                    <td>
+                        <strong><?php echo $manual_published; ?></strong> published properties
+                        <?php if ($manual_published > 0): ?>
+                            <a href="<?php echo admin_url('edit.php?post_type=property'); ?>" class="button button-small">Manage</a>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th>API Integration</th>
+                    <td>
+                        <?php if (function_exists('get_resales_properties')): ?>
+                            <span style="color: green;">✓ Resales API Available</span>
+                        <?php else: ?>
+                            <span style="color: orange;">⚠ API Function Not Found</span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Enhanced Endpoints</th>
+                    <td>
+                        <ul>
+                            <li><code>/wp-json/solvista/v1/enhanced-properties</code> - Manual Properties</li>
+                            <li><code>/wp-json/solvista/v1/unified-properties</code> - Combined Properties</li>
+                            <li><code>/wp-json/resales/v1/map-properties</code> - API Properties</li>
+                        </ul>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <form method="post" action="">
+            <?php wp_nonce_field('update_property_sources', 'property_sources_nonce'); ?>
+            
+            <div class="card">
+                <h2>Data Source Settings</h2>
+                <table class="form-table">
+                    <tr>
+                        <th>Default Data Source</th>
+                        <td>
+                            <select name="data_source_preference">
+                                <option value="unified" <?php selected($data_source_preference, 'unified'); ?>>Unified (API + Manual)</option>
+                                <option value="manual" <?php selected($data_source_preference, 'manual'); ?>>Manual Properties Only</option>
+                                <option value="api" <?php selected($data_source_preference, 'api'); ?>>API Properties Only</option>
+                            </select>
+                            <p class="description">Default data source for the property search map.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Enable API Properties</th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="api_enabled" value="1" <?php checked($api_enabled); ?>>
+                                Include properties from Resales API
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Enable Manual Properties</th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="manual_enabled" value="1" <?php checked($manual_enabled); ?>>
+                                Include manually added properties (ACF)
+                            </label>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <p class="submit">
+                <input type="submit" name="update_sources" class="button-primary" value="Update Settings">
+            </p>
+        </form>
+        
+        <div class="card">
+            <h2>Quick Actions</h2>
+            <p>
+                <a href="<?php echo admin_url('post-new.php?post_type=property'); ?>" class="button button-primary">Add New Manual Property</a>
+                <a href="<?php echo admin_url('edit.php?post_type=property'); ?>" class="button">View All Properties</a>
+                <?php if ($acf_active): ?>
+                    <a href="<?php echo admin_url('edit.php?post_type=acf-field-group'); ?>" class="button">Manage ACF Fields</a>
+                <?php endif; ?>
+            </p>
+        </div>
+        
+        <?php if (!$acf_active): ?>
+        <div class="card">
+            <h2>Setup Required</h2>
+            <p><strong>ACF Plugin Not Detected</strong></p>
+            <p>To use manual properties, please install and activate Advanced Custom Fields Pro:</p>
+            <ol>
+                <li>Install ACF Pro plugin</li>
+                <li>Activate the plugin</li>
+                <li>The field groups will be automatically created</li>
+                <li>Start adding manual properties</li>
+            </ol>
+        </div>
+        <?php endif; ?>
+        
+        <div class="card">
+            <h2>Integration Guide</h2>
+            <h3>For Users:</h3>
+            <ul>
+                <li>Use the <strong>Data Source</strong> dropdown on the property search page to switch between sources</li>
+                <li>Manual properties show a blue "Manual" badge</li>
+                <li>API properties show an orange "API" badge</li>
+                <li>All search filters work with both property types</li>
+            </ul>
+            
+            <h3>For Developers:</h3>
+            <ul>
+                <li>Enhanced REST endpoints combine ACF and API data seamlessly</li>
+                <li>Use <code>property.source</code> field to identify data source</li>
+                <li>ACF fields are automatically mapped to the standard property format</li>
+                <li>Flexible content and repeater fields are processed and flattened</li>
+            </ul>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * AJAX handler for property contact form
+ */
+function handle_property_contact_form() {
+    // Verify nonce
+    if (!wp_verify_nonce($_POST['nonce'], 'property_contact_nonce')) {
+        wp_die(json_encode(array('success' => false, 'data' => 'Security check failed')));
+    }
+    
+    // Sanitize form data
+    $property_id = intval($_POST['property_id']);
+    $property_reference = sanitize_text_field($_POST['property_reference']);
+    $property_title = sanitize_text_field($_POST['property_title']);
+    $fname = sanitize_text_field($_POST['fname']);
+    $lname = sanitize_text_field($_POST['lname']);
+    $email = sanitize_email($_POST['email']);
+    $phone = sanitize_text_field($_POST['phone']);
+    $message = sanitize_textarea_field($_POST['message']);
+    
+    // Basic validation
+    if (empty($fname) || empty($lname) || empty($email)) {
+        wp_die(json_encode(array('success' => false, 'data' => 'Please fill in all required fields')));
+    }
+    
+    if (!is_email($email)) {
+        wp_die(json_encode(array('success' => false, 'data' => 'Please enter a valid email address')));
+    }
+    
+    // Prepare email
+    $to = get_option('admin_email', 'info@solvistaproperty.com');
+    $subject = 'Property Enquiry: ' . $property_title . ' (' . $property_reference . ')';
+    
+    $email_body = "New property enquiry received:\n\n";
+    $email_body .= "Property: " . $property_title . "\n";
+    $email_body .= "Reference: " . $property_reference . "\n";
+    $email_body .= "Property ID: " . $property_id . "\n\n";
+    $email_body .= "Contact Details:\n";
+    $email_body .= "Name: " . $fname . " " . $lname . "\n";
+    $email_body .= "Email: " . $email . "\n";
+    $email_body .= "Phone: " . $phone . "\n\n";
+    $email_body .= "Message:\n" . $message . "\n\n";
+    $email_body .= "Enquiry sent from: " . home_url() . "\n";
+    $email_body .= "Property URL: " . get_permalink($property_id) . "\n";
+    $email_body .= "Date: " . current_time('mysql') . "\n";
+    
+    $headers = array(
+        'From: ' . $fname . ' ' . $lname . ' <' . $email . '>',
+        'Reply-To: ' . $email,
+        'Content-Type: text/plain; charset=UTF-8'
+    );
+    
+    // Send email
+    $sent = wp_mail($to, $subject, $email_body, $headers);
+    
+    if ($sent) {
+        // Log the enquiry
+        error_log("Property enquiry sent for {$property_reference} from {$email}");
+        
+        wp_die(json_encode(array('success' => true, 'data' => 'Your enquiry has been sent successfully!')));
+    } else {
+        error_log("Failed to send property enquiry for {$property_reference} from {$email}");
+        wp_die(json_encode(array('success' => false, 'data' => 'There was an error sending your enquiry. Please try again.')));
+    }
+}
+add_action('wp_ajax_property_contact_form', 'handle_property_contact_form');
+add_action('wp_ajax_nopriv_property_contact_form', 'handle_property_contact_form');

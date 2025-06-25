@@ -26,9 +26,7 @@
     object-fit: cover;
 }
 
-.property-details {
-    padding: 20px;
-}
+
 
 .property-title {
     font-size: 1.5rem;
@@ -96,9 +94,6 @@
     transition: background-color 0.3s ease;
 }
 
-.property-link:hover {
-    background-color: #34495e;
-}
 
 /* Active state for selected property */
 .property-card.active {
