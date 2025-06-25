@@ -1,0 +1,31 @@
+{
+  "name": "property-search-refactor",
+  "version": "1.0.0",
+  "description": "Refactored property search system with modular architecture",
+  "type": "module",
+  "scripts": {
+    "test": "node --max-old-space-size=4096 --experimental-vm-modules node_modules/.bin/jest --forceExit",
+    "test:watch": "node --max-old-space-size=4096 --experimental-vm-modules node_modules/.bin/jest --watch",
+    "test:coverage": "node --max-old-space-size=4096 --experimental-vm-modules node_modules/.bin/jest --coverage --forceExit",
+    "test:unit": "node --max-old-space-size=4096 --experimental-vm-modules node_modules/.bin/jest tests/property-search.test.js --forceExit",
+    "test:integration": "node --max-old-space-size=4096 --experimental-vm-modules node_modules/.bin/jest tests/integration.test.js --forceExit",
+    "dev": "echo 'Development server would start here'",
+    "build": "echo 'Build process would run here'"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.0.0",
+    "jest": "^29.0.0",
+    "jest-environment-jsdom": "^30.0.2",
+    "jsdom": "^26.1.0"
+  },
+  "keywords": [
+    "property-search",
+    "javascript",
+    "wordpress",
+    "modular-architecture",
+    "leaflet",
+    "maps"
+  ],
+  "author": "Property Search Team",
+  "license": "MIT"
+}

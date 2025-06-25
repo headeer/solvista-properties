@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Filter Fix Test</title>
+</head>
+<body>
+    <h1>Filter Change Test</h1>
+    <button id="test-btn">Test Filter Change</button>
+    <div id="output"></div>
+
+    <script type="module">
+        import { PropertySearchApp } from './src/core/PropertySearchApp.js';
+        
+        console.log('🚨 FILTER FIX TEST PAGE LOADED 🚨');
+        
+        document.getElementById('test-btn').addEventListener('click', async () => {
+            console.log('Testing filter change...');
+            
+            const app = new PropertySearchApp();
+            await app.initialize();
+            
+            // Simulate a filter change event
+            const testData = {
+                filters: {
+                    location: 'Estepona',
+                    propertyType: '',
+                    minPrice: 250000,
+                    maxPrice: 0
+                }
+            };
+            
+            console.log('Calling handleFiltersChanged with:', testData);
+            await app.handleFiltersChanged(testData);
+            
+            document.getElementById('output').innerHTML = 'Filter change test completed. Check console for debug messages.';
+        });
+    </script>
+</body>
+</html> 

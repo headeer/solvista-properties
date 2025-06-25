@@ -3842,7 +3842,6 @@ select.filter-select option {
 .property-link {
   display: inline-block;
   background-color: #ea682f;
-  background-image: linear-gradient(135deg, #ea682f, #2980b9);
   color: white;
   padding: 8px 12px;
   border-radius: 4px;
@@ -3852,7 +3851,6 @@ select.filter-select option {
   transition: all 0.2s ease;
   text-align: center;
   flex-grow: 1;
-  box-shadow: 0 2px 5px rgba(52, 152, 219, 0.2);
 }
 
 

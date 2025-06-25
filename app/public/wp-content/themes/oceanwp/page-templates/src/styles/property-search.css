@@ -1,0 +1,195 @@
+/* Performance Messages */
+.performance-message {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.3s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.performance-message::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #EA682F, #ff7b39);
+}
+
+.performance-message.reason-multiple_cities {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-color: #ffc107;
+}
+
+.performance-message.reason-multiple_cities::before {
+    background: linear-gradient(90deg, #ffc107, #ffb400);
+}
+
+.performance-message.reason-zoom_level {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    border-color: #17a2b8;
+}
+
+.performance-message.reason-zoom_level::before {
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+
+.performance-message-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.performance-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.performance-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #495057;
+    font-weight: 500;
+}
+
+.performance-message.reason-multiple_cities .performance-text {
+    color: #856404;
+}
+
+.performance-message.reason-zoom_level .performance-text {
+    color: #0c5460;
+}
+
+/* Animation for performance messages */
+@keyframes slideIn {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.performance-message.fade-out {
+    animation: fadeOut 0.3s ease-out forwards;
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+/* Location filter multiple selection styling */
+.custom-select .selected-text[data-count] {
+    background: linear-gradient(135deg, #EA682F, #ff7b39);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    position: relative;
+}
+
+.custom-select .selected-text[data-count]::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* No results message */
+.no-properties-message {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.no-properties-message i {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #dee2e6;
+}
+
+.no-properties-message h3 {
+    margin: 0 0 10px 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.no-properties-message p {
+    margin: 0;
+    font-size: 16px;
+    opacity: 0.8;
+}
+
+/* City boundary overlays */
+.leaflet-overlay-pane .city-boundary {
+    stroke: #EA682F;
+    stroke-width: 3;
+    stroke-opacity: 0.8;
+    fill: #EA682F;
+    fill-opacity: 0.1;
+    transition: all 0.3s ease;
+}
+
+.leaflet-overlay-pane .city-boundary:hover {
+    stroke-width: 4;
+    fill-opacity: 0.2;
+}
+
+/* Map grayscale effect when showing boundaries */
+.leaflet-container.showing-boundaries .leaflet-tile {
+    filter: grayscale(30%) brightness(0.9);
+    transition: filter 0.3s ease;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .performance-message {
+        padding: 12px 16px;
+        margin: 12px 0;
+    }
+    
+    .performance-message-content {
+        gap: 8px;
+    }
+    
+    .performance-icon {
+        font-size: 20px;
+    }
+    
+    .performance-text {
+        font-size: 13px;
+    }
+    
+    .custom-select .selected-text[data-count]::after {
+        width: 18px;
+        height: 18px;
+        font-size: 11px;
+        top: -6px;
+        right: -6px;
+    }
+} 

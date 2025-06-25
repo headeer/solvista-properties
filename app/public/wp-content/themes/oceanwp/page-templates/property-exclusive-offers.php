@@ -1140,9 +1140,6 @@ get_header();
         .site-content .filters-section,
         .site-content .quick-filters-section,
         .site-content .map-search-quick-text {
-            opacity: 0 !important;
-            max-height: 0 !important;
-            overflow: hidden !important;
             transform: translateY(-20px) !important;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
             margin-bottom: 40px !important;
