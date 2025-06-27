@@ -1528,6 +1528,10 @@ add_action('rest_api_init', function () {
  function get_resales_properties(WP_REST_Request $request) {
 	$requestUrl = build_resales_url($request);
 
+	// Get the limit parameter for zoom-based limiting
+	$propertyLimit = $request->get_param('limit');
+	$propertyLimit = (!empty($propertyLimit) && $propertyLimit > 0) ? intval($propertyLimit) : null;
+
 	$urlToCache = substr($requestUrl, -150);
 	$cache_key = 'resales_properties_cache_' . sanitize_title($urlToCache);
     
@@ -1563,11 +1567,16 @@ add_action('rest_api_init', function () {
 
     $listData = json_decode($listResponse, true);
 	
-	//pagination
+	//pagination - skip additional pages if using zoom-based limiting
 	$totalProperties = (int) ($listData['QueryInfo']['PropertyCount'] ?? 0);
-    $totalPages = ceil($totalProperties / 40);
+    $currentPageSize = count($listData['Property'] ?? []);
+    $totalPages = ceil($totalProperties / $currentPageSize);
 
-	if($totalPages > 1){
+	// Only fetch additional pages if using default size (40) or if we have no limit set
+	// When zoom limiting is active (small page size), we don't need additional pages
+	$shouldPaginate = $totalPages > 1 && (!$propertyLimit || $propertyLimit >= 40);
+	
+	if($shouldPaginate){
 		$previousQueryId = ($listData['QueryInfo']['QueryId']);
 		for ($page = 2; $page <= $totalPages; $page++) {
 			$pageUrl = $requestUrl . "&P_QueryId=" . $previousQueryId . "&p_PageNo=" . $page;
@@ -1692,11 +1701,15 @@ function build_resales_url($request) {
         return new WP_Error('missing_location', 'Location parameter is required', ['status' => 400]);
     }
 
+    // Use zoom-based limit for P_PageSize parameter
+    $limit = $request->get_param('limit');
+    $pageSize = (!empty($limit) && $limit > 0) ? intval($limit) : 40;
+
     $baseUrl = "https://webapi.resales-online.com/V6/SearchProperties"
         . "?p_agency_filterid=5"
         . "&p1=1033180"
         . "&p2=549e6da9b048b768a21e0f82ff3b019566fb164a"
-        . "&P_PageSize=40";
+        . "&P_PageSize=" . $pageSize;
 
     $filters = [
         'P_Location'     => $location,
@@ -1707,7 +1720,8 @@ function build_resales_url($request) {
         'P_Built_Min'         => $request->get_param('MinSize'),
         'P_Beds'         => $request->get_param('Beds'),
         'P_Baths'         => $request->get_param('Baths'),
-		'P_MustHaveFeatures' => $request->get_param('features')
+		'P_MustHaveFeatures' => $request->get_param('features'),
+		'P_RefId' => $request->get_param('rsoref'),
     ];
 
     foreach ($filters as $key => $value) {
