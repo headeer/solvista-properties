@@ -2,18 +2,29 @@
 /**
  * Single Property Template for ACF Properties
  * Displays individual property pages with galleries, details, and contact forms
+ * Matches the reference design exactly
  * 
  * @package OceanWP
  */
 
 get_header(); ?>
 
-<div class="property-single-container">
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php wp_head(); ?>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/page-templates/property-details.css">
+</head>
+
+<main class="property-details-container">
     <?php while (have_posts()) : the_post(); 
         $property_id = get_the_ID();
         $fields = get_fields($property_id);
         
-        // Property basic info
+        // Property data
         $title = get_the_title();
         $location = $fields['location'] ?? '';
         $price = $fields['sale_price'] ?? 0;
@@ -22,611 +33,839 @@ get_header(); ?>
         $bathrooms = $fields['baths'] ?? 0;
         $built_size = $fields['built_sqm'] ?? 0;
         $terrace_size = $fields['terrace_sqm'] ?? 0;
-        $description_en = $fields['description_en'] ?? get_the_content();
+        $description = $fields['description_en'] ?? get_the_content();
         $property_gallery = $fields['property_gallery'] ?? array();
         $gps_x = $fields['gps_x'] ?? 36.5;
         $gps_y = $fields['gps_y'] ?? -4.5;
-        $reference = 'MAN-' . $property_id;
+        $reference = $fields['reference'] ?? 'MAN-' . $property_id;
+        $quick_features = $fields['quick_features'] ?? array();
         
         // Format price
         $formatted_price = $price ? '€' . number_format($price) : 'Price on request';
         
-        // Get property features
-        $quick_features = $fields['quick_features'] ?? array();
-        $property_features = $fields['property_features'] ?? array();
+        // Get images
+        $images = array();
+        if (has_post_thumbnail($property_id)) {
+            $featured_image = wp_get_attachment_image_src(get_post_thumbnail_id($property_id), 'large');
+            if ($featured_image) {
+                $images[] = $featured_image[0];
+            }
+        }
         
-        // Get virtual tours
-        $virtual_tour = $fields['virtual_tour'] ?? '';
-        $video_tour = $fields['video_tour'] ?? '';
+        if (!empty($property_gallery)) {
+            foreach ($property_gallery as $image) {
+                $images[] = $image['sizes']['large'] ?? $image['url'];
+            }
+        }
+        
+        if (empty($images)) {
+            $images[] = 'https://via.placeholder.com/1200x800/cccccc/666666?text=No+Image+Available';
+        }
+        
+        // Count total images
+        $total_images = count($images);
     ?>
-    
-    <div class="elementor-element elementor-element-4ee0df0 elementor-widget elementor-widget-shortcode" data-id="4ee0df0" data-element_type="widget" data-widget_type="shortcode.default">
-        <div class="elementor-widget-container">
-            <div class="elementor-shortcode">
-                <div class="rs-container sglprop1">
-                    <div class="rs-row">
-                        <h2 class="sglproptitle"><?php echo esc_html($title); ?></h2>
-                    </div>
-                    
-                    <!-- Property Image Gallery -->
-                    <div class="rs-row">
-                        <div class="swiper swiper-initialized swiper-horizontal">
-                            <div class="swiper-wrapper" id="property-gallery-<?php echo $property_id; ?>">
-                                <?php 
-                                $images = array();
-                                
-                                // Add featured image first
-                                if (has_post_thumbnail()) {
-                                    $featured_image = wp_get_attachment_image_src(get_post_thumbnail_id(), 'large');
-                                    if ($featured_image) {
-                                        $images[] = array(
-                                            'url' => $featured_image[0],
-                                            'caption' => get_the_title()
-                                        );
-                                    }
-                                }
-                                
-                                // Add gallery images
-                                if (!empty($property_gallery)) {
-                                    foreach ($property_gallery as $image) {
-                                        $images[] = array(
-                                            'url' => $image['sizes']['large'] ?? $image['url'],
-                                            'caption' => $image['caption'] ?? ''
-                                        );
-                                    }
-                                }
-                                
-                                // Default image if no images
-                                if (empty($images)) {
-                                    $images[] = array(
-                                        'url' => 'https://via.placeholder.com/1200x800/cccccc/666666?text=No+Image+Available',
-                                        'caption' => 'No image available'
-                                    );
-                                }
-                                
-                                foreach ($images as $index => $image): 
-                                    $active_class = $index === 0 ? 'swiper-slide-active' : '';
-                                ?>
-                                <div class="swiper-slide <?php echo $active_class; ?>" style="width: 1268px; margin-right: 10px;" role="group" aria-label="<?php echo ($index + 1) . ' / ' . count($images); ?>">
-                                    <a class="glightbox2" href="<?php echo esc_url($image['url']); ?>" data-gallery="gallery1">
-                                        <div class="singimg" style="background-image: url(<?php echo esc_url($image['url']); ?>); background-size:cover;background-position: center center;background-repeat:no-repeat;width:100%;height:400px;">
-                                            &nbsp;
-                                        </div>
-                                    </a>
-                                </div>
-                                <?php endforeach; ?>
-                            </div>
-                            <div class="swiper-pagination"></div>
-                            <div class="swiper-button-prev" tabindex="-1" role="button" aria-label="Previous slide"></div>
-                            <div class="swiper-button-next" tabindex="0" role="button" aria-label="Next slide"></div>
-                        </div>
-                        
-                        <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            // Initialize GLightbox
-                            if (typeof GLightbox !== 'undefined') {
-                                var lightbox = GLightbox({
-                                    selector: '.glightbox2'
-                                });
-                            }
+       <!-- Property Title -->
+       <div class="property-title-section">
+        <h1 class="property-title"><?php echo esc_html($title); ?></h1>
+    </div>
 
-                            // Initialize Swiper
-                            if (typeof Swiper !== 'undefined') {
-                                var swiper = new Swiper('.swiper', {
-                                    spaceBetween: 10,
-                                    navigation: {
-                                        nextEl: '.swiper-button-next',
-                                        prevEl: '.swiper-button-prev',
-                                    },
-                                    pagination: {
-                                        el: '.swiper-pagination',
-                                        clickable: true,
-                                    },
-                                    loop: true,
-                                    autoplay: {
-                                        delay: 5000,
-                                    },
-                                });
-                            }
-                        });
-                        </script>
+    <!-- Property Gallery with Overlay -->
+    <div class="property-gallery-container">
+        <div class="gallery-main">
+            <img id="main-image" src="<?php echo esc_url($images[0]); ?>" alt="<?php echo esc_attr($title); ?>" class="main-image">
+            
+            <!-- Gallery Overlay -->
+            <div class="gallery-overlay">
+                <div class="gallery-overlay-left">
+                    <button class="photo-count-btn" onclick="openGallery()"><?php echo $total_images; ?> Photos</button>
+                </div>
+                <div class="gallery-overlay-right">
+                    <button class="location-btn" onclick="scrollToMap()">View Location</button>
+                </div>
+            </div>
+        </div>
+        
+        <?php if (count($images) > 1): ?>
+        <div class="gallery-thumbnails">
+            <?php foreach ($images as $index => $image): ?>
+            <img src="<?php echo esc_url($image); ?>" 
+                 alt="<?php echo esc_attr($title); ?> - Image <?php echo $index + 1; ?>" 
+                 class="thumbnail" 
+                 onclick="changeMainImage('<?php echo esc_url($image); ?>')">
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+
+ 
+    <!-- Property Info Grid -->
+    <div class="property-info-grid">
+        <!-- Property Description -->
+        <div class="property-details">
+            <h2 class="section-title">Property Description</h2>
+            <div class="property-description">
+                <?php echo wp_kses_post(wpautop($description)); ?>
+            </div>
+        </div>
+
+        <!-- Property Sidebar -->
+        <div class="property-sidebar">
+            <div class="rs-row rs-card-2 rs-round-large rs-white rs-padding rs-Contact-form">
+                <h3 class="sglpropprice"><?php echo esc_html($formatted_price); ?></h3>
+                <p class="Contact-form">Property details</p>
+                
+                <div class="rs-list">
+                    <div class="rs-row rs-border-bottom">
+                        <div class="rs-col s8"><?php echo esc_html($type); ?></div>
+                        <div class="rs-col s4 rs-right-align">type</div>
                     </div>
-                    
-                    <!-- Property Details Section -->
-                    <div class="rs-container">
-                        <div class="rs-row">
-                            <div class="rs-col s12 m12 l8">
-                                <h4>Property Description</h4>
-                                <?php if ($description_en): ?>
-                                    <div class="property-description">
-                                        <?php echo wp_kses_post(wpautop($description_en)); ?>
-                                    </div>
-                                <?php endif; ?>
-                                
-                                <?php if ($virtual_tour || $video_tour): ?>
-                                <div class="virtual-tours">
-                                    <h4>Virtual Tours</h4>
-                                    <?php if ($virtual_tour): ?>
-                                        <p><a href="<?php echo esc_url($virtual_tour); ?>" target="_blank" class="rs-button rs-blue">🏠 Virtual Tour</a></p>
-                                    <?php endif; ?>
-                                    <?php if ($video_tour): ?>
-                                        <p><a href="<?php echo esc_url($video_tour); ?>" target="_blank" class="rs-button rs-green">🎥 Video Tour</a></p>
-                                    <?php endif; ?>
-                                </div>
-                                <?php endif; ?>
-                            </div>
-                            
-                            <!-- Property Info & Contact Form -->
-                            <div class="rs-col s12 m12 l4">
-                                <div class="rs-row rs-card-2 rs-round-large rs-white rs-padding rs-Contact-form">
-                                    <h3 class="sglpropprice"><?php echo esc_html($formatted_price); ?></h3>
-                                    
-                                    <div class="rs-list">
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s8"><?php echo esc_html($type); ?></div>
-                                            <div class="rs-col s4 rs-right-align">type</div>
-                                        </div>
-                                        <?php if ($bedrooms > 0): ?>
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s6"><?php echo $bedrooms; ?></div>
-                                            <div class="rs-col s6 rs-right-align">bedrooms</div>
-                                        </div>
-                                        <?php endif; ?>
-                                        <?php if ($bathrooms > 0): ?>
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s6"><?php echo $bathrooms; ?></div>
-                                            <div class="rs-col s6 rs-right-align">bathrooms</div>
-                                        </div>
-                                        <?php endif; ?>
-                                        <?php if ($built_size > 0): ?>
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s6"><?php echo $built_size; ?></div>
-                                            <div class="rs-col s6 rs-right-align">built sqm</div>
-                                        </div>
-                                        <?php endif; ?>
-                                        <?php if ($terrace_size > 0): ?>
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s6"><?php echo $terrace_size; ?></div>
-                                            <div class="rs-col s6 rs-right-align">terrace sqm</div>
-                                        </div>
-                                        <?php endif; ?>
-                                        <div class="rs-row rs-border-bottom">
-                                            <div class="rs-col s8"><?php echo esc_html($reference); ?></div>
-                                            <div class="rs-col s4 rs-right-align">reference</div>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Contact Form -->
-                                    <p class="Contact-form">Contact form <span class="rs-status"></span></p>
-                                    <input type="hidden" id="p1" value="<?php echo $property_id; ?>">
-                                    <input type="hidden" id="p2" value="manual_property">
-                                    <input type="hidden" id="lang" value="1">
-                                    <input type="hidden" id="p_reference" value="<?php echo esc_attr($reference); ?>">
-                                    
-                                    <div class="rs-row">
-                                        <div class="rs-row">
-                                            <label for="fname">First Name</label>
-                                            <input id="fname" class="rs-input rs-border" type="text" placeholder="First Name" required>
-                                        </div>
-                                        <div class="rs-row">
-                                            <label for="lname">Last Name</label>
-                                            <input id="lname" class="rs-input rs-border" type="text" placeholder="Last Name" required>
-                                        </div>
-                                    </div>
-                                    <div class="rs-row">
-                                        <div class="rs-row">
-                                            <label for="cemail">Email</label>
-                                            <input id="cemail" class="rs-input rs-border" type="email" placeholder="Email" required>
-                                        </div>
-                                        <div class="rs-row">
-                                            <label for="ctel">Phone</label>
-                                            <input id="ctel" class="rs-input rs-border" type="text" placeholder="Phone">
-                                        </div>
-                                    </div>
-                                    <div class="rs-row">
-                                        <div class="rs-row">
-                                            <label for="cmessage">Message</label>
-                                            <textarea id="cmessage" class="rs-input rs-border" placeholder="Your message about this property..." rows="4"></textarea>
-                                        </div>
-                                        <div class="rs-row">
-                                            <button id="property-contact-send" type="button" class="rs-button rs-white rs-border rs-block rs-xlarge">Send Enquiry</button>
-                                            <div id="contact-message"></div>
-                                        </div>
-                                    </div>
-                                    <div class="rs-row rs-padding">
-                                        <div id="contact_error" class="rs-red" style="display:none">
-                                            <p>There has been an error sending your message.</p>
-                                        </div>
-                                        <div id="contact_success" class="rs-green" style="display:none">
-                                            <p>Message sent successfully!</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <?php if ($bedrooms > 0): ?>
+                    <div class="rs-row rs-border-bottom">
+                        <div class="rs-col s6"><?php echo $bedrooms; ?></div>
+                        <div class="rs-col s6 rs-right-align">bedrooms</div>
                     </div>
-                    
-                    <!-- Property Gallery Grid -->
-                    <div class="rs-container">
-                        <h4>Property Gallery</h4>
-                        <div class="rs-row-padding">
-                            <?php foreach ($images as $index => $image): ?>
-                                <a class="rs-col l4 m6 s12" href="<?php echo esc_url($image['url']); ?>" data-gallery="gallery1">
-                                    <div class="imgrowa" style="background-image: url(<?php echo esc_url($image['url']); ?>); background-size:cover;background-position: center center;background-repeat:no-repeat;height:200px;">
-                                        &nbsp;
-                                    </div>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
+                    <?php endif; ?>
+                    <?php if ($bathrooms > 0): ?>
+                    <div class="rs-row rs-border-bottom">
+                        <div class="rs-col s6"><?php echo $bathrooms; ?></div>
+                        <div class="rs-col s6 rs-right-align">bathrooms</div>
                     </div>
-                    
-                    <!-- Property Features -->
-                    <div class="rs-container fs-feats">
-                        <div class="rs-section rs-desc">
-                            <div class="rs-row">
-                                <?php if (!empty($quick_features)): ?>
-                                <div class="rs-col l2 m3 s6">
-                                    <b>Quick Features</b>
-                                    <?php foreach ($quick_features as $feature): ?>
-                                        <div class="rs-row rs-small"><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></div>
-                                    <?php endforeach; ?>
-                                </div>
-                                <?php endif; ?>
-                                
-                                <?php if ($location): ?>
-                                <div class="rs-col l2 m3 s6">
-                                    <b>Location</b>
-                                    <div class="rs-row rs-small"><?php echo esc_html($location); ?></div>
-                                </div>
-                                <?php endif; ?>
-                                
-                                <?php if ($fields['completion_year']): ?>
-                                <div class="rs-col l2 m3 s6">
-                                    <b>Year Built</b>
-                                    <div class="rs-row rs-small"><?php echo esc_html($fields['completion_year']); ?></div>
-                                </div>
-                                <?php endif; ?>
-                                
-                                <?php if (!empty($property_features)): ?>
-                                    <?php foreach ($property_features as $feature_group): 
-                                        $layout = $feature_group['acf_fc_layout'] ?? '';
-                                        switch ($layout):
-                                            case 'location_setting':
-                                                if (!empty($feature_group['location_features'])): ?>
-                                                <div class="rs-col l2 m3 s6">
-                                                    <b>Location Features</b>
-                                                    <?php foreach ($feature_group['location_features'] as $feature): ?>
-                                                        <div class="rs-row rs-small"><?php echo esc_html($feature); ?></div>
-                                                    <?php endforeach; ?>
-                                                </div>
-                                                <?php endif;
-                                                break;
-                                            case 'property_views':
-                                                if (!empty($feature_group['views'])): ?>
-                                                <div class="rs-col l2 m3 s6">
-                                                    <b>Views</b>
-                                                    <?php foreach ($feature_group['views'] as $view): ?>
-                                                        <div class="rs-row rs-small"><?php echo esc_html($view); ?></div>
-                                                    <?php endforeach; ?>
-                                                </div>
-                                                <?php endif;
-                                                break;
-                                            case 'pool_outdoor':
-                                                if (!empty($feature_group['pool_type']) || !empty($feature_group['garden_features'])): ?>
-                                                <div class="rs-col l2 m3 s6">
-                                                    <b>Outdoor Features</b>
-                                                    <?php 
-                                                    if (!empty($feature_group['pool_type'])) {
-                                                        foreach ($feature_group['pool_type'] as $pool): ?>
-                                                            <div class="rs-row rs-small"><?php echo esc_html($pool); ?></div>
-                                                        <?php endforeach;
-                                                    }
-                                                    if (!empty($feature_group['garden_features'])) {
-                                                        foreach ($feature_group['garden_features'] as $garden): ?>
-                                                            <div class="rs-row rs-small"><?php echo esc_html($garden); ?></div>
-                                                        <?php endforeach;
-                                                    }
-                                                    ?>
-                                                </div>
-                                                <?php endif;
-                                                break;
-                                        endswitch;
-                                    endforeach; ?>
-                                <?php endif; ?>
-                            </div>
-                        </div>
+                    <?php endif; ?>
+                    <?php if ($built_size > 0): ?>
+                    <div class="rs-row rs-border-bottom">
+                        <div class="rs-col s6"><?php echo $built_size; ?></div>
+                        <div class="rs-col s6 rs-right-align">sq ft</div>
                     </div>
-                    
-                    <!-- Property Map -->
-                    <div class="rs-container">
-                        <div class="rs-row-padding">
-                            <div id="property-map" class="leaflet-container" style="height: 400px; width: 100%;"></div>
-                        </div>
+                    <?php endif; ?>
+                </div>
+                
+                <p class="Contact-form">Contact form <span class="rs-status"></span></p>
+                <input type="hidden" id="p1" value="<?php echo $property_id; ?>">
+                <input type="hidden" id="p2" value="manual_property">
+                <input type="hidden" id="lang" value="1">
+                <input type="hidden" id="p_reference" value="<?php echo esc_attr($reference); ?>">
+                
+                <div class="rs-row">
+                    <div class="rs-row">
+                        <label class="wiiflabel" for="fname">First Name</label>
+                        <input id="fname" class="rs-input rs-border" type="text" placeholder="First Name" required>
                     </div>
-                    
-                    <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        // Initialize property map
-                        if (typeof L !== 'undefined') {
-                            var propertyLocation = [<?php echo floatval($gps_x); ?>, <?php echo floatval($gps_y); ?>];
-                            var map = L.map('property-map').setView(propertyLocation, 14);
-                            
-                            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                            }).addTo(map);
-                            
-                            var marker = L.marker(propertyLocation).addTo(map);
-                            marker.bindPopup('<b><?php echo esc_js($title); ?></b><br><?php echo esc_js($location); ?>').openPopup();
-                        }
-                        
-                        // Contact form submission
-                        document.getElementById('property-contact-send').addEventListener('click', function() {
-                            var fname = document.getElementById('fname').value.trim();
-                            var lname = document.getElementById('lname').value.trim();
-                            var email = document.getElementById('cemail').value.trim();
-                            var phone = document.getElementById('ctel').value.trim();
-                            var message = document.getElementById('cmessage').value.trim();
-                            var reference = document.getElementById('p_reference').value;
-                            
-                            // Hide previous messages
-                            document.getElementById('contact_error').style.display = 'none';
-                            document.getElementById('contact_success').style.display = 'none';
-                            
-                            // Basic validation
-                            if (!fname || !lname || !email) {
-                                document.getElementById('contact_error').style.display = 'block';
-                                document.getElementById('contact_error').querySelector('p').textContent = 'Please fill in all required fields.';
-                                return;
-                            }
-                            
-                            // Email validation
-                            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                            if (!emailRegex.test(email)) {
-                                document.getElementById('contact_error').style.display = 'block';
-                                document.getElementById('contact_error').querySelector('p').textContent = 'Please enter a valid email address.';
-                                return;
-                            }
-                            
-                            // Prepare form data
-                            var formData = new FormData();
-                            formData.append('action', 'property_contact_form');
-                            formData.append('property_id', '<?php echo $property_id; ?>');
-                            formData.append('property_reference', reference);
-                            formData.append('property_title', '<?php echo esc_js($title); ?>');
-                            formData.append('fname', fname);
-                            formData.append('lname', lname);
-                            formData.append('email', email);
-                            formData.append('phone', phone);
-                            formData.append('message', message || 'Enquiry about property: ' + reference);
-                            formData.append('nonce', '<?php echo wp_create_nonce("property_contact_nonce"); ?>');
-                            
-                            // Submit form
-                            this.textContent = 'Sending...';
-                            this.disabled = true;
-                            
-                            fetch('<?php echo admin_url("admin-ajax.php"); ?>', {
-                                method: 'POST',
-                                body: formData
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    document.getElementById('contact_success').style.display = 'block';
-                                    // Clear form
-                                    document.getElementById('fname').value = '';
-                                    document.getElementById('lname').value = '';
-                                    document.getElementById('cemail').value = '';
-                                    document.getElementById('ctel').value = '';
-                                    document.getElementById('cmessage').value = '';
-                                } else {
-                                    document.getElementById('contact_error').style.display = 'block';
-                                    document.getElementById('contact_error').querySelector('p').textContent = data.data || 'There was an error sending your message.';
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                document.getElementById('contact_error').style.display = 'block';
-                                document.getElementById('contact_error').querySelector('p').textContent = 'There was an error sending your message.';
-                            })
-                            .finally(() => {
-                                this.textContent = 'Send Enquiry';
-                                this.disabled = false;
-                            });
-                        });
-                    });
-                    </script>
-                    
-                    <input type="hidden" id="email_address" value="<?php echo get_option('admin_email', 'info@solvistaproperty.com'); ?>">
+                    <div class="rs-row">
+                        <label class="wiiflabel" for="lname">Last Name</label>
+                        <input id="lname" class="rs-input rs-border" type="text" placeholder="Last Name" required>
+                    </div>
+                </div>
+                <div class="rs-row">
+                    <div class="rs-row">
+                        <label class="wiiflabel" for="cemail">Email</label>
+                        <input id="cemail" class="rs-input rs-border" type="email" placeholder="Email" required>
+                    </div>
+                    <div class="rs-row">
+                        <label class="wiiflabel" for="ctel">Phone</label>
+                        <input id="ctel" class="rs-input rs-border" type="text" placeholder="Phone">
+                    </div>
+                </div>
+                <div class="rs-row">
+                    <div class="rs-row">
+                        <label class="wiiflabel" for="cref">Reference</label>
+                        <input id="cref" class="rs-input rs-border" type="text" placeholder="Reference" value="<?php echo esc_attr($reference); ?>" readonly>
+                    </div>
+                    <div class="rs-row">
+                        <button id="wiisendbutt" type="button" class="rs-button rs-white rs-border rs-block rs-xlarge">Send</button>
+                        <div id="wiimessage"></div>
+                    </div>
+                </div>
+                <div class="rs-row rs-padding">
+                    <div id="contact_error" class="rs-red" style="display:none">
+                        <p>There has been an error.</p>
+                    </div>
+                    <div id="contact_success" class="rs-green" style="display:none">
+                        <p>Message sent.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    
-    <?php endwhile; ?>
-</div>
 
-<style>
-/* Custom styles for single property page */
-.property-single-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-}
+    <!-- Features and Details Section -->
+    <div class="features-details-section">
+        <h2 class="section-title">Features and Details</h2>
+        
+        <!-- Feature Tabs -->
+        <div class="feature-tabs">
+            <div class="rs-row">
+                <button id="featbuto_0" type="button" value="0" onclick="feattab(this);" class="rs-button featbutts active" aria-label="Setting">Setting</button>
+                <button id="featbuto_1" type="button" value="1" onclick="feattab(this);" class="rs-button featbutts" aria-label="Orientation">Orientation</button>
+                <button id="featbuto_2" type="button" value="2" onclick="feattab(this);" class="rs-button featbutts" aria-label="Condition">Condition</button>
+                <button id="featbuto_3" type="button" value="3" onclick="feattab(this);" class="rs-button featbutts" aria-label="Views">Views</button>
+                <button id="featbuto_4" type="button" value="4" onclick="feattab(this);" class="rs-button featbutts" aria-label="Features">Features</button>
+                <button id="featbuto_5" type="button" value="5" onclick="feattab(this);" class="rs-button featbutts" aria-label="Kitchen">Kitchen</button>
+                <button id="featbuto_6" type="button" value="6" onclick="feattab(this);" class="rs-button featbutts" aria-label="Category">Category</button>
+            </div>
+        </div>
+        
+        <!-- Feature Content -->
+        <div class="feature-content">
+            <div id="feature-tab-0" class="feature-tab-content active">
+                <div class="feature-grid">
+                    <?php if ($location): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Location:</span>
+                        <span class="feature-value"><?php echo esc_html($location); ?></span>
+                    </div>
+                    <?php endif; ?>
+                    <?php if (!empty($fields['orientation'])): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Orientation:</span>
+                        <span class="feature-value"><?php echo esc_html($fields['orientation']); ?></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-1" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php if (!empty($fields['orientation'])): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Orientation:</span>
+                        <span class="feature-value"><?php echo esc_html($fields['orientation']); ?></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-2" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php if (!empty($fields['completed'])): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Condition:</span>
+                        <span class="feature-value"><?php echo esc_html($fields['completed']); ?></span>
+                    </div>
+                    <?php endif; ?>
+                    <?php if (!empty($fields['completion_year'])): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Year Built:</span>
+                        <span class="feature-value"><?php echo esc_html($fields['completion_year']); ?></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-3" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php 
+                    $view_features = array();
+                    if (in_array('sea_views', $quick_features)) $view_features[] = 'Sea Views';
+                    if (in_array('mountain_views', $quick_features)) $view_features[] = 'Mountain Views';
+                    if (in_array('golf_views', $quick_features)) $view_features[] = 'Golf Views';
+                    if (in_array('garden_views', $quick_features)) $view_features[] = 'Garden Views';
+                    if (in_array('pool_views', $quick_features)) $view_features[] = 'Pool Views';
+                    if (in_array('urban_views', $quick_features)) $view_features[] = 'Urban Views';
+                    
+                    foreach ($view_features as $view): ?>
+                    <div class="feature-item">
+                        <span class="feature-value"><?php echo esc_html($view); ?></span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-4" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php 
+                    $general_features = array();
+                    if (in_array('pool', $quick_features)) $general_features[] = 'Pool';
+                    if (in_array('garage', $quick_features)) $general_features[] = 'Garage';
+                    if (in_array('terrace', $quick_features)) $general_features[] = 'Terrace';
+                    if (in_array('garden', $quick_features)) $general_features[] = 'Garden';
+                    if (in_array('furnished', $quick_features)) $general_features[] = 'Furnished';
+                    if (in_array('air_conditioning', $quick_features)) $general_features[] = 'Air Conditioning';
+                    if (in_array('heating', $quick_features)) $general_features[] = 'Heating';
+                    
+                    foreach ($general_features as $feature): ?>
+                    <div class="feature-item">
+                        <span class="feature-value"><?php echo esc_html($feature); ?></span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-5" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php if (!empty($fields['kitchen_type'])): ?>
+                    <div class="feature-item">
+                        <span class="feature-label">Kitchen Type:</span>
+                        <span class="feature-value"><?php echo esc_html($fields['kitchen_type']); ?></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <div id="feature-tab-6" class="feature-tab-content">
+                <div class="feature-grid">
+                    <?php 
+                    $category_features = array();
+                    if (in_array('luxury', $quick_features)) $category_features[] = 'Luxury';
+                    if (in_array('investment', $quick_features)) $category_features[] = 'Investment';
+                    if (in_array('new_construction', $quick_features)) $category_features[] = 'New Construction';
+                    if (in_array('frontline_beach', $quick_features)) $category_features[] = 'Frontline Beach';
+                    if (in_array('frontline_golf', $quick_features)) $category_features[] = 'Frontline Golf';
+                    
+                    foreach ($category_features as $category): ?>
+                    <div class="feature-item">
+                        <span class="feature-value"><?php echo esc_html($category); ?></span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </div>
 
-.sglproptitle {
-    color: #333;
-    font-size: 28px;
-    margin-bottom: 20px;
-    border-bottom: 3px solid #007cba;
-    padding-bottom: 10px;
-}
+    <!-- Property Location -->
+    <div class="property-location-section">
+        <h2 class="section-title">Property Location</h2>
+        <div id="property-map"></div>
+    </div>
 
-.rs-container {
-    margin: 20px 0;
-}
+    <!-- Call to Action Section -->
+    <div class="cta-section">
+        <div class="elementor-element elementor-element-63e88289 e-con-full e-flex e-con e-child animated fadeInUp">
+            <div class="elementor-element elementor-element-4b6141f3 elementor-widget__width-initial elementor-widget elementor-widget-heading animated fadeInUp">
+                <div class="elementor-widget-container">
+                    <h2 class="elementor-heading-title elementor-size-default">Ready to Own Property on the Costa del Sol?</h2>
+                </div>
+            </div>
+            <div class="elementor-element elementor-element-556e2e4 elementor-widget__width-auto elementor-widget elementor-widget-text-editor animated fadeInUp">
+                <div class="elementor-widget-container">
+                    <p>Let us guide you from search to signature — with expert advice, local insight, and a fully <br>client-focused approach — because every property journey is personal.</p>
+                </div>
+            </div>
+            <div class="elementor-element elementor-element-91040f0 elementor-align-center elementor-widget elementor-widget-button animated fadeInUp">
+                <div class="elementor-widget-container">
+                    <div class="elementor-button-wrapper">
+                        <a class="elementor-button elementor-button-link elementor-size-sm" href="/contact">
+                            <span class="elementor-button-content-wrapper">
+                                <span class="elementor-button-text">Get in Touch</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-.rs-row {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0 -10px;
-}
+    <!-- Fullscreen Gallery Modal -->
+    <div id="gallery-modal" class="gallery-modal">
+        <div class="gallery-modal-content">
+            <span class="gallery-close" onclick="closeGallery()">&times;</span>
+            <div class="gallery-slider">
+                <?php foreach ($images as $index => $image): ?>
+                <div class="gallery-slide">
+                    <img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr($title); ?> - Image <?php echo $index + 1; ?>">
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <button class="gallery-nav prev" onclick="changeSlide(-1)">&#10094;</button>
+            <button class="gallery-nav next" onclick="changeSlide(1)">&#10095;</button>
+        </div>
+    </div>
 
-.rs-col {
-    padding: 0 10px;
-    box-sizing: border-box;
-}
+    <script>
+    // Gallery functionality
+    function changeMainImage(src) {
+        document.getElementById('main-image').src = src;
+    }
 
-.rs-col.s12 { width: 100%; }
-.rs-col.l8 { width: 66.666%; }
-.rs-col.l4 { width: 33.333%; }
-.rs-col.l2 { width: 16.666%; }
-.rs-col.m3 { width: 25%; }
-.rs-col.m6 { width: 50%; }
-.rs-col.s6 { width: 50%; }
+    // Fullscreen gallery
+    function openGallery() {
+        document.getElementById('gallery-modal').style.display = 'block';
+        currentSlide = 1;
+        showSlides(currentSlide);
+    }
 
-.rs-card-2 {
-    background: white;
-    border: 1px solid #ddd;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
+    function closeGallery() {
+        document.getElementById('gallery-modal').style.display = 'none';
+    }
 
-.rs-round-large {
-    border-radius: 8px;
-}
+    let currentSlide = 1;
+    function changeSlide(n) {
+        showSlides(currentSlide += n);
+    }
 
-.rs-padding {
-    padding: 20px;
-}
+    function showSlides(n) {
+        let slides = document.getElementsByClassName('gallery-slide');
+        if (n > slides.length) {currentSlide = 1}
+        if (n < 1) {currentSlide = slides.length}
+        
+        for (let i = 0; i < slides.length; i++) {
+            slides[i].style.display = 'none';
+        }
+        slides[currentSlide-1].style.display = 'block';
+    }
 
-.rs-white {
-    background: white;
-}
+    // Smooth scroll to map
+    function scrollToMap() {
+        document.getElementById('property-map').scrollIntoView({ 
+            behavior: 'smooth' 
+        });
+    }
 
-.sglpropprice {
-    color: #007cba;
-    font-size: 24px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
+    // Feature tabs
+    function feattab(button) {
+        // Remove active class from all buttons
+        document.querySelectorAll('.featbutts').forEach(btn => btn.classList.remove('active'));
+        
+        // Add active class to clicked button
+        button.classList.add('active');
+        
+        // Hide all tab content
+        document.querySelectorAll('.feature-tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Show selected tab content
+        const tabIndex = button.getAttribute('value');
+        document.getElementById('feature-tab-' + tabIndex).classList.add('active');
+    }
 
-.rs-list {
-    margin-bottom: 20px;
-}
+    // Initialize map
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof L !== 'undefined') {
+            var map = L.map('property-map').setView([<?php echo floatval($gps_x); ?>, <?php echo floatval($gps_y); ?>], 14);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            var marker = L.marker([<?php echo floatval($gps_x); ?>, <?php echo floatval($gps_y); ?>]).addTo(map);
+            marker.bindPopup('<b><?php echo esc_js($title); ?></b><br><?php echo esc_js($location); ?>').openPopup();
+        }
 
-.rs-border-bottom {
-    border-bottom: 1px solid #eee;
-    padding: 8px 0;
-}
+        // Contact form submission
+        document.getElementById('wiisendbutt').addEventListener('click', function() {
+            var fname = document.getElementById('fname').value.trim();
+            var lname = document.getElementById('lname').value.trim();
+            var email = document.getElementById('cemail').value.trim();
+            var phone = document.getElementById('ctel').value.trim();
+            var reference = document.getElementById('p_reference').value;
+            
+            // Hide previous messages
+            document.getElementById('contact_error').style.display = 'none';
+            document.getElementById('contact_success').style.display = 'none';
+            
+            // Basic validation
+            if (!fname || !lname || !email) {
+                document.getElementById('contact_error').style.display = 'block';
+                document.getElementById('contact_error').querySelector('p').textContent = 'Please fill in all required fields.';
+                return;
+            }
+            
+            // Email validation
+            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById('contact_error').style.display = 'block';
+                document.getElementById('contact_error').querySelector('p').textContent = 'Please enter a valid email address.';
+                return;
+            }
+            
+            // Prepare form data
+            var formData = new FormData();
+            formData.append('action', 'property_contact_form');
+            formData.append('property_id', '<?php echo $property_id; ?>');
+            formData.append('property_reference', reference);
+            formData.append('property_title', '<?php echo esc_js($title); ?>');
+            formData.append('first_name', fname);
+            formData.append('last_name', lname);
+            formData.append('email', email);
+            formData.append('phone', phone);
+            formData.append('nonce', '<?php echo wp_create_nonce("property_contact_nonce"); ?>');
+            
+            // Submit form
+            this.textContent = 'Sending...';
+            this.disabled = true;
+            
+            fetch('<?php echo admin_url("admin-ajax.php"); ?>', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('contact_success').style.display = 'block';
+                    // Clear form
+                    document.getElementById('fname').value = '';
+                    document.getElementById('lname').value = '';
+                    document.getElementById('cemail').value = '';
+                    document.getElementById('ctel').value = '';
+                } else {
+                    document.getElementById('contact_error').style.display = 'block';
+                    document.getElementById('contact_error').querySelector('p').textContent = data.data || 'There was an error sending your message.';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('contact_error').style.display = 'block';
+                document.getElementById('contact_error').querySelector('p').textContent = 'There was an error sending your message.';
+            })
+            .finally(() => {
+                this.textContent = 'Send';
+                this.disabled = false;
+            });
+        });
+    });
+    </script>
 
-.rs-right-align {
-    text-align: right;
-    color: #666;
-    font-size: 12px;
-    text-transform: uppercase;
-}
-
-.rs-input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    margin-bottom: 10px;
-}
-
-.rs-button {
-    background: #007cba;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 4px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: background 0.3s;
-}
-
-.rs-button:hover {
-    background: #005a87;
-}
-
-.rs-button.rs-blue {
-    background: #2196F3;
-}
-
-.rs-button.rs-green {
-    background: #4CAF50;
-}
-
-.rs-block {
-    display: block;
-    width: 100%;
-}
-
-.rs-xlarge {
-    font-size: 16px;
-    padding: 15px;
-}
-
-.rs-red {
-    color: #d32f2f;
-    background: #ffebee;
-    padding: 10px;
-    border-radius: 4px;
-}
-
-.rs-green {
-    color: #388e3c;
-    background: #e8f5e8;
-    padding: 10px;
-    border-radius: 4px;
-}
-
-.imgrowa {
-    width: 100%;
-    height: 200px;
-    margin-bottom: 15px;
-    border-radius: 4px;
-    transition: transform 0.3s;
-}
-
-.imgrowa:hover {
-    transform: scale(1.05);
-}
-
-.rs-small {
-    font-size: 14px;
-    color: #666;
-    margin: 2px 0;
-}
-
-.property-description {
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
-
-.virtual-tours {
-    margin: 20px 0;
-}
-
-.virtual-tours .rs-button {
-    margin: 5px 10px 5px 0;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .rs-col.l8, .rs-col.l4, .rs-col.l2, .rs-col.m3, .rs-col.m6 {
-        width: 100%;
+    <style>
+    /* Gallery overlay styles */
+    .property-gallery-container {
+        position: relative;
         margin-bottom: 20px;
     }
-    
-    .rs-row {
-        flex-direction: column;
+
+    .gallery-overlay {
+        position: absolute;
+        bottom: 21px;
+        left: 21px;
+        right: 21px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
     }
-    
-    .sglproptitle {
-        font-size: 24px;
+
+    .photo-count-btn, .location-btn {
+        background: #EA682F;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 2px!important;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-left: 10px;
     }
-}
-</style>
+
+    .photo-count-btn:hover, .location-btn:hover {
+        background: #2E2118!important;
+    }
+
+    /* Property title section */
+    .property-title-section {
+        margin: 20px 0 40px 0;
+    }
+
+    .property-title {
+        font-size: 42px;
+        font-weight: 600;
+        color: #2E2118;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    /* Property info grid */
+    .property-info-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    /* Contact form styles */
+    .rs-card-2 {
+        background: white;
+        border: 1px solid #ddd;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 2px;
+        padding: 20px;
+    }
+
+    .sglpropprice {
+        color: #EA682F;
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .rs-list {
+        margin-bottom: 20px;
+    }
+
+    .rs-border-bottom {
+        border-bottom: 1px solid #eee;
+        padding: 8px 0;
+    }
+
+    .rs-right-align {
+        text-align: right;
+        color: #666;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .rs-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 2px;
+        margin-bottom: 10px;
+    }
+
+    .rs-button {
+        background: #EA682F;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 2px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.3s;
+    }
+
+    .rs-button:hover {
+        background: #2E2118;
+    }
+
+    .rs-red {
+        color: #d32f2f;
+        background: #ffebee;
+        padding: 10px;
+        border-radius: 2px;
+    }
+
+    .rs-green {
+        color: #388e3c;
+        background: #e8f5e8;
+        padding: 10px;
+        border-radius: 2px;
+    }
+
+    /* Feature tabs */
+    .features-details-section {
+        margin-bottom: 40px;
+    }
+
+    .feature-tabs {
+        margin-bottom: 20px;
+    }
+
+    .featbutts {
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+
+    .featbutts.active {
+        background: #2E2118;
+    }
+
+    .feature-tab-content {
+        display: none;
+    }
+
+    .feature-tab-content.active {
+        display: block;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .feature-item {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 2px;
+    }
+
+    .feature-label {
+        font-weight: 600;
+        color: #2E2118;
+        margin-right: 10px;
+    }
+
+    .feature-value {
+        color: #555;
+    }
+
+    /* Property location */
+    .property-location-section {
+        margin-bottom: 40px;
+    }
+
+    #property-map {
+        width: 100%;
+        height: 400px;
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* CTA section */
+    .cta-section {
+        background: #EA682F url("https://solvistaproperty.com/wp-content/uploads/2025/02/bgoverlay3.png") no-repeat center center;
+        background-size: cover;
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        margin-top: 40px;
+        position: relative;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(234, 104, 47, 0.9);
+        z-index: 1;
+    }
+
+    .cta-section .elementor-element {
+        position: relative;
+        z-index: 2;
+    }
+
+    .elementor-heading-title {
+        font-size: 42px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: white !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .elementor-widget-text-editor p {
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        color: white !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .elementor-button,
+    .elementor-button-link,
+    .elementor-size-sm {
+        background: white !important;
+        color: #EA682F !important;
+        padding: 15px 30px !important;
+        border-radius: 2px !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        display: inline-block !important;
+        border: 2px solid white !important;
+    }
+
+    .elementor-button:hover,
+    .elementor-button-link:hover,
+    .elementor-size-sm:hover {
+        background: #2E2118 !important;
+        color: white !important;
+        border-color: #2E2118 !important;
+    }
+
+    .elementor-button-content-wrapper {
+        color: inherit !important;
+    }
+
+    .elementor-button-text {
+        color: inherit !important;
+    }
+
+    /* Gallery modal */
+    .gallery-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.9);
+    }
+
+    .gallery-modal-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .gallery-close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10001;
+    }
+
+    .gallery-slide {
+        display: none;
+        text-align: center;
+    }
+
+    .gallery-slide img {
+        max-width: 90%;
+        max-height: 90vh;
+        object-fit: contain;
+    }
+
+    .gallery-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        padding: 15px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .gallery-nav.prev {
+        left: 20px;
+    }
+
+    .gallery-nav.next {
+        right: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .property-info-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .property-title {
+            font-size: 28px;
+        }
+        
+        .gallery-overlay {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+
+    <?php endwhile; ?>
+</main>
 
 <?php get_footer(); ?> 

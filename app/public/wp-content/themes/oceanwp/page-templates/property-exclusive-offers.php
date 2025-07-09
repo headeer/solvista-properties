@@ -31,8 +31,8 @@ get_header();
             </div>
             
             <div class="page-subtitle">
-                Discover a curated collection of hand-picked, exceptional homes and luxury apartments across the Costa del Sol — properties you won't find listed anywhere else, available exclusively through us. Each residence is carefully selected for its unique charm, premium quality, and outstanding location.
-            </div>
+            Discover a curated collection of hand-picked, exceptional homes and luxury apartments across the Costa del Sol — properties you won’t find listed anywhere else, available exclusively through us. Each residence is carefully selected for its unique charm, premium quality, and outstanding location.
+</div>
         </header>
 
         <!-- Quick Filters -->
@@ -356,10 +356,10 @@ class ExclusivePropertiesPage {
                         </div>
             <div class="property-content">
                 <div>
+                    <h3 class="property-title">${property.title}</h3>
                     <div class="property-location">${location}</div>
                                 <div class="property-price">${price}</div>
-                    <h3 class="property-title">${property.title}</h3>
-                    <p class="property-description">${property.description || 'Luxury property in Costa del Sol'}</p>
+                                <p class="property-description">${property.description || 'Luxury property in Costa del Sol'}</p>
                             <div class="property-features">
                         <div class="rs-row pricee2">
                             ${property.bedrooms ? `<div class="rs-display-container rs-border-bottom pricee3">
@@ -374,7 +374,7 @@ class ExclusivePropertiesPage {
                                 <div class="rs-display-left">${property.built}</div>
                                 <div class="rs-display-right">sq ft</div>
                             </div>` : ''}
-                            <div class="rs-display-container pricee3">
+                            <div class="rs-display-container pricee3  rs-border-bottom">
                                 <div class="rs-display-left">${property.reference}</div>
                                 <div class="rs-display-right">ref. id</div>
                             </div>

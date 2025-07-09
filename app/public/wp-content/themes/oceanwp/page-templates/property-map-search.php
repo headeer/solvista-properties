@@ -134,6 +134,7 @@ get_header();
                 opacity: 0;
                 transform: translateY(-10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -169,6 +170,7 @@ get_header();
             justify-content: flex-start;
             font-family: Onest, sans-serif;
             font-weight: 500;
+
             span {
                 font-size: 14px;
                 font-weight: 500;
@@ -295,10 +297,12 @@ get_header();
             max-height: 280px;
             overflow-y: auto;
         }
+
         .page-template-property-exclusive-offers div .ekit-template-content-header>div {
-    background-color: black !important;
-    padding-bottom: 80px;
-}
+            background-color: black !important;
+            padding-bottom: 80px;
+        }
+
         .custom-select.open .select-dropdown {
             display: block;
             animation: fadeIn 0.2s ease;
@@ -387,9 +391,9 @@ get_header();
 
         .checkbox-wrapper-4 .cbx {
             display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
             cursor: pointer;
             font-size: 13px;
             color: #555;
@@ -567,15 +571,13 @@ get_header();
             justify-content: flex-end;
             max-height: 36px;
         }
+
         .clear-all-filters {
-            background-color: transparent !important;
             color: #777 !important;
             border: 2px solid #777 !important;
             border-radius: 2px !important;
-            padding: 4px 16px !important;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
-            width: 222.5px;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
@@ -620,6 +622,7 @@ get_header();
 
         /* Mobile adjustments - WCAG AA compliant */
         @media (max-width: 768px) {
+
             .basic-filters-grid,
             .advanced-filters-grid {
                 grid-template-columns: 1fr;
@@ -1155,6 +1158,7 @@ get_header();
             margin-bottom: 10px;
             margin-left: 10px;
         }
+
         .filters-toggle-button {
             background-color: transparent !important;
             border: none !important;
@@ -1260,7 +1264,7 @@ get_header();
         }
 
         /* Quick search text specific margin when shown */
-       
+
 
         .map-search-quick-text p {
             color: rgb(76, 75, 66);
@@ -1486,6 +1490,171 @@ get_header();
         .cta-section .cta-content .cta-button .elementor-button-text {
             color: inherit !important;
         }
+
+        /* Marker highlighting and animation styles */
+        .custom-marker {
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .custom-marker.marker-active {
+            z-index: 1001;
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 8px rgba(234, 104, 47, 0.8));
+        }
+
+        .custom-marker.marker-active .price-marker {
+            background-color: #ea682f !important;
+            color: white !important;
+            box-shadow: 0 0 12px rgba(234, 104, 47, 0.6);
+        }
+
+        /* Bounce animation for markers */
+        @keyframes markerBounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            40% {
+                transform: translateY(-10px) scale(1.1);
+            }
+
+            60% {
+                transform: translateY(-5px) scale(1.05);
+            }
+        }
+
+        /* Enhanced property card active state */
+        .property-card.active {
+            border: 2px solid #ea682f !important;
+            box-shadow: 0 8px 25px rgba(234, 104, 47, 0.3) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        /* Property card hover effect when another card is active */
+        .property-card:not(.active):hover {
+            border-color: rgba(234, 104, 47, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Smooth transition for property cards */
+        .property-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        /* Map popup enhancement for active property */
+        .leaflet-popup-content-wrapper.property-popup {
+            border: 2px solid #ea682f;
+            box-shadow: 0 8px 25px rgba(234, 104, 47, 0.3);
+        }
+
+        /* Enhanced popup styles */
+        .property-popup .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .property-popup .leaflet-popup-content {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Property card scroll behavior */
+        .property-list {
+            scroll-behavior: smooth;
+        }
+
+        /* Ensure property cards have proper spacing when active */
+        .property-card.active {
+            margin-bottom: 10px;
+        }
+
+        /* Add a subtle glow effect to active markers */
+        .custom-marker.marker-active::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: radial-gradient(circle, rgba(234, 104, 47, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            animation: markerGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes markerGlow {
+            from {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Map container styling to prevent orange background */
+        .leaflet-container {
+            background-color: #f8f8f8 !important;
+        }
+
+        .leaflet-tile-pane {
+            background-color: #f8f8f8 !important;
+        }
+
+        /* Ensure map tiles load properly */
+        .leaflet-tile {
+            background-color: transparent !important;
+        }
+
+        /* Loading state for map tiles */
+        .leaflet-tile-pane .leaflet-tile {
+            background-color: #f8f8f8 !important;
+        }
+
+        /* Map background when tiles are loading */
+        .leaflet-container .leaflet-tile-pane:empty {
+            background-color: #f8f8f8 !important;
+        }
+
+        .styled-clear-btn {
+          appearance: button;
+          background-color: rgb(234, 104, 47);
+          border: 1px solid rgb(234, 104, 47);
+          border-radius: 2px;
+          box-sizing: border-box;
+          color: #fff;
+          cursor: pointer;
+          display: inline-block;
+          font-family: 'Onest', sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          height: 36px;
+          line-height: 13px;
+          margin: 0;
+          overflow: hidden;
+          padding: 9px 0 10px 0;
+          text-align: center;
+          text-decoration: none;
+          transition: all 0.3s ease;
+          user-select: none;
+          vertical-align: middle;
+          width: 100%; /* Will fill its flex container */
+        }
+
+        .styled-clear-btn:hover,
+        .styled-clear-btn:focus {
+          background-color: #d95c0b;
+          border-color: #d95c0b;
+          color: #fff;
+        }
     </style>
 </head>
 
@@ -1582,37 +1751,37 @@ get_header();
         <map name="mapa-interaktywna">
             <area shape="poly"
                 coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315"
-                onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" 
-                href="#" data-location="Sotogrande" onclick="selectLocationFromMap(event, 'Sotogrande')">
+                onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" href="#" data-location="Sotogrande"
+                onclick="selectLocationFromMap(event, 'Sotogrande')">
             <area shape="poly" coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249"
-                onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" 
-                href="#" data-location="Casares" onclick="selectLocationFromMap(event, 'Casares')">
+                onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" href="#" data-location="Casares"
+                onclick="selectLocationFromMap(event, 'Casares')">
             <area shape="poly"
                 coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181"
-                onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()"
-                href="#" data-location="Estepona" onclick="selectLocationFromMap(event, 'Estepona')">
+                onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="#" data-location="Estepona"
+                onclick="selectLocationFromMap(event, 'Estepona')">
             <area shape="poly"
                 coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123"
-                onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()"
-                href="#" data-location="Benahavis" onclick="selectLocationFromMap(event, 'Benahavis')">
+                onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()" href="#" data-location="Benahavis"
+                onclick="selectLocationFromMap(event, 'Benahavis')">
             <area shape="poly"
                 coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170"
-                onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()"
-                href="#" data-location="Marbella" onclick="selectLocationFromMap(event, 'Marbella')">
+                onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="#" data-location="Marbella"
+                onclick="selectLocationFromMap(event, 'Marbella')">
             <area shape="poly"
                 coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262"
-                onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" 
-                href="#" data-location="Mijas" onclick="selectLocationFromMap(event, 'Mijas')">
+                onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="#" data-location="Mijas"
+                onclick="selectLocationFromMap(event, 'Mijas')">
             <area shape="poly" coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248"
-                onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()"
-                href="#" data-location="Fuengirola" onclick="selectLocationFromMap(event, 'Fuengirola')">
+                onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()" href="#" data-location="Fuengirola"
+                onclick="selectLocationFromMap(event, 'Fuengirola')">
             <area shape="poly"
                 coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231"
-                onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()"
-                href="#" data-location="Benalmadena" onclick="selectLocationFromMap(event, 'Benalmadena')">
+                onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()" href="#" data-location="Benalmadena"
+                onclick="selectLocationFromMap(event, 'Benalmadena')">
             <area shape="poly" coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231"
-                onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()"
-                href="#" data-location="Torremolinos" onclick="selectLocationFromMap(event, 'Torremolinos')">
+                onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()" href="#"
+                data-location="Torremolinos" onclick="selectLocationFromMap(event, 'Torremolinos')">
         </map>
     </div>
     <!-- Add Font Awesome for icons -->
@@ -1674,10 +1843,10 @@ get_header();
                 if (locationParam.includes(',')) {
                     mainLocation = locationParam.split(',')[0].trim();
                 }
-                
+
                 // Find the corresponding checkbox
                 let locationInput = document.querySelector(`input[name="location"][value="${mainLocation}"]`);
-                
+
                 // If main location not found, try some common variations
                 if (!locationInput && mainLocation) {
                     // Try variations like removing accents, different cases, etc.
@@ -1686,7 +1855,7 @@ get_header();
                         mainLocation.charAt(0).toUpperCase() + mainLocation.slice(1).toLowerCase(),
                         mainLocation.replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u')
                     ];
-                    
+
                     for (const variation of variations) {
                         locationInput = document.querySelector(`input[name="location"][value="${variation}"]`);
                         if (locationInput) {
@@ -1738,7 +1907,7 @@ get_header();
                             globalFilters.location = mainLocation;
                         }
                     }
-                    
+
                     // Set flag to prevent automatic location updates from map movement
                     if (window.searchByMap) {
                         window.searchByMap.locationSetFromUrl = true;
@@ -2000,15 +2169,15 @@ get_header();
 
             <!-- Filters Toggle Buttons -->
             <div class="filters-toggle-container">
-                        <button type="button" class="filters-toggle-button" id="quick-filters-toggle">
-            <i aria-hidden="true" class="icon icon-down-arrow1"></i>
-            <span>Quick Search</span>
-        </button>
+                <button type="button" class="filters-toggle-button" id="quick-filters-toggle">
+                    <i aria-hidden="true" class="icon icon-down-arrow1"></i>
+                    <span>Quick Search</span>
+                </button>
                 <div class="map-search-quick-text">
-                <div class="map">
-                    <!-- Link do otwarcia lightboxa -->
-<div style="display: flex; justify-content: flex-end;">
-  <a href="#" id="open-map-lightbox" style="
+                    <div class="map">
+                        <!-- Link do otwarcia lightboxa -->
+                        <div style="display: flex; justify-content: flex-end;">
+                            <a href="#" id="open-map-lightbox" style="
     font-family: 'Onest', sans-serif;
     font-size: 14px;
     font-weight: 500;
@@ -2023,196 +2192,223 @@ get_header();
     gap: 8px;
     transition: color 0.3s ease;
   ">
-    Search by Map
-    <i class="fas fa-map-marker-alt map-icon"></i>
-  </a>
-</div>
+                                Search by Map
+                                <i class="fas fa-map-marker-alt map-icon"></i>
+                            </a>
+                        </div>
 
-<style>
-  .map-icon {
-    color: #EA682F;
-    font-size: 18px;
-    transition: color 0.3s ease;
-  }
+                        <style>
+                            .map-icon {
+                                color: #EA682F;
+                                font-size: 18px;
+                                transition: color 0.3s ease;
+                            }
 
-  #open-map-lightbox:hover {
-    color: #2E2118;
-  }
+                            #open-map-lightbox:hover {
+                                color: #2E2118;
+                            }
 
-  #open-map-lightbox:hover .map-icon {
-    color: #2E2118;
-  }
-</style>
+                            #open-map-lightbox:hover .map-icon {
+                                color: #2E2118;
+                            }
+                        </style>
 
 
-<!-- Lightbox -->
-<div id="map-lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
-  <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
+                        <!-- Lightbox -->
+                        <div id="map-lightbox"
+                            style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
+                            <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
 
-  <style>
-    .image-wrapper {
-      position: relative;
-      display: block;
-      width: 100%;
-      max-width: 1300px;
-    }
+                            <style>
+                                .image-wrapper {
+                                    position: relative;
+                                    display: block;
+                                    width: 100%;
+                                    max-width: 1300px;
+                                }
 
-    .main-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      z-index: 1;
-      position: relative;
-    }
+                                .main-image {
+                                    display: block;
+                                    width: 100%;
+                                    height: auto;
+                                    z-index: 1;
+                                    position: relative;
+                                }
 
-    .overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-      z-index: 10;
-      pointer-events: none;
-    }
+                                .overlay {
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    background-size: cover;
+                                    background-position: center;
+                                    opacity: 0;
+                                    transition: opacity 0.3s ease-in-out;
+                                    z-index: 10;
+                                    pointer-events: none;
+                                }
 
-    area {
-      pointer-events: auto;
-      cursor: pointer;
-    }
+                                area {
+                                    pointer-events: auto;
+                                    cursor: pointer;
+                                }
 
-    #close-map-lightbox {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      width: 40px;
-      height: 40px;
-      background-color: #EA682F;
-      border: none;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      z-index: 10000;
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
+                                #close-map-lightbox {
+                                    position: absolute;
+                                    top: 20px;
+                                    right: 20px;
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: #EA682F;
+                                    border: none;
+                                    border-radius: 50%;
+                                    cursor: pointer;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    padding: 0;
+                                    z-index: 10000;
+                                    transition: background-color 0.3s ease, color 0.3s ease;
+                                }
 
-    #close-map-lightbox span {
-      color: white;
-      font-size: 28px;
-      font-weight: normal;
-      line-height: 1;
-      display: block;
-    }
+                                #close-map-lightbox span {
+                                    color: white;
+                                    font-size: 28px;
+                                    font-weight: normal;
+                                    line-height: 1;
+                                    display: block;
+                                }
 
-    #close-map-lightbox:hover {
-      background-color: white;
-    }
+                                #close-map-lightbox:hover {
+                                    background-color: white;
+                                }
 
-    #close-map-lightbox:hover span {
-      color: #4C4B42;
-    }
-  </style>
+                                #close-map-lightbox:hover span {
+                                    color: #4C4B42;
+                                }
+                            </style>
 
-  <div class="image-wrapper">
-    <img id="mapa-img" class="main-image" src="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa_1.jpg" usemap="#mapa-interaktywna" alt="Mapa">
-    <div id="overlay" class="overlay"></div>
-  </div>
+                            <div class="image-wrapper">
+                                <img id="mapa-img" class="main-image"
+                                    src="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa_1.jpg"
+                                    usemap="#mapa-interaktywna" alt="Mapa">
+                                <div id="overlay" class="overlay"></div>
+                            </div>
 
-  <map name="mapa-interaktywna">
-    <area shape="poly" coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315" onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Sotogrande%2CSotogrande+Alto%2CSotogrande+Costa%2CSotogrande+Marina%2CSotogrande+Puerto&PMin=250000">
-    <area shape="poly" coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249" onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" href="/manilva-casares/">
-    <area shape="poly" coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181" onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/estepona/">
-    <area shape="poly" coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123" onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()" href="/benahavis/">
-    <area shape="poly" coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170" onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/marbella/">
-    <area shape="poly" coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262" onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/mijas/">
-    <area shape="poly" coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248" onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()" href="/fuengirola/">
-    <area shape="poly" coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231" onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()" href="/benalmadena/">
-    <area shape="poly" coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231" onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()" href="/torremolinos/">
-  </map>
-</div>
+                            <map name="mapa-interaktywna">
+                                <area shape="poly"
+                                    coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315"
+                                    onmouseover="showOverlay('soto')" onmouseout="hideOverlay()"
+                                    href="/search-by-map/?Location=Sotogrande%2CSotogrande+Alto%2CSotogrande+Costa%2CSotogrande+Marina%2CSotogrande+Puerto&PMin=250000">
+                                <area shape="poly"
+                                    coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249"
+                                    onmouseover="showOverlay('casares')" onmouseout="hideOverlay()"
+                                    href="/manilva-casares/">
+                                <area shape="poly"
+                                    coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181"
+                                    onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/estepona/">
+                                <area shape="poly"
+                                    coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123"
+                                    onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()"
+                                    href="/benahavis/">
+                                <area shape="poly"
+                                    coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170"
+                                    onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/marbella/">
+                                <area shape="poly"
+                                    coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262"
+                                    onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/mijas/">
+                                <area shape="poly"
+                                    coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248"
+                                    onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()"
+                                    href="/fuengirola/">
+                                <area shape="poly"
+                                    coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231"
+                                    onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()"
+                                    href="/benalmadena/">
+                                <area shape="poly"
+                                    coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231"
+                                    onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()"
+                                    href="/torremolinos/">
+                            </map>
+                        </div>
 
-<!-- Skrypty -->
-<script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
+                        <!-- Skrypty -->
+                        <script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
 
-<script>
-  const lightbox = document.getElementById('map-lightbox');
-  const wrapper = document.querySelector('.image-wrapper');
+                        <script>
+                            const lightbox = document.getElementById('map-lightbox');
+                            const wrapper = document.querySelector('.image-wrapper');
 
-  document.getElementById('open-map-lightbox').addEventListener('click', function(e) {
-    e.preventDefault();
-    lightbox.style.display = 'flex';
-  });
+                            document.getElementById('open-map-lightbox').addEventListener('click', function (e) {
+                                e.preventDefault();
+                                lightbox.style.display = 'flex';
+                            });
 
-  document.getElementById('close-map-lightbox').addEventListener('click', function() {
-    lightbox.style.display = 'none';
-    hideOverlay();
-  });
+                            document.getElementById('close-map-lightbox').addEventListener('click', function () {
+                                lightbox.style.display = 'none';
+                                hideOverlay();
+                            });
 
-  lightbox.addEventListener('click', function(e) {
-    if (!wrapper.contains(e.target)) {
-      lightbox.style.display = 'none';
-      hideOverlay();
-    }
-  });
+                            lightbox.addEventListener('click', function (e) {
+                                if (!wrapper.contains(e.target)) {
+                                    lightbox.style.display = 'none';
+                                    hideOverlay();
+                                }
+                            });
 
-  window.addEventListener('load', () => {
-    const mapaImg = document.getElementById('mapa-img');
-    if (typeof imageMapResize === 'function' && mapaImg) {
-      imageMapResize.call(mapaImg);
-    }
-  });
+                            window.addEventListener('load', () => {
+                                const mapaImg = document.getElementById('mapa-img');
+                                if (typeof imageMapResize === 'function' && mapaImg) {
+                                    imageMapResize.call(mapaImg);
+                                }
+                            });
 
-  function showOverlay(region) {
-    const overlay = document.getElementById('overlay');
-    overlay.style.backgroundImage = `url('https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-${region}_1.jpg')`;
-    overlay.style.opacity = '1';
-  }
+                            function showOverlay(region) {
+                                const overlay = document.getElementById('overlay');
+                                overlay.style.backgroundImage = `url('https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-${region}_1.jpg')`;
+                                overlay.style.opacity = '1';
+                            }
 
-  function hideOverlay() {
-    const overlay = document.getElementById('overlay');
-    overlay.style.opacity = '0';
-  }
-</script>
+                            function hideOverlay() {
+                                const overlay = document.getElementById('overlay');
+                                overlay.style.opacity = '0';
+                            }
+                        </script>
+
+                    </div>
 
                 </div>
 
             </div>
 
-            </div>
-       
 
 
 
         </div>
 
-    
+
         <div class="quick-filters-section" role="region" aria-label="Quick property filters">
             <div class="quick-filters-container">
                 <div class="quick-filters-row" role="group" aria-label="Property type filters">
-                    <button type="button" class="quick-filter-button" data-filter="new-development" 
-                            aria-pressed="false" aria-label="Filter by New Development properties">
+                    <button type="button" class="quick-filter-button" data-filter="new-development" aria-pressed="false"
+                        aria-label="Filter by New Development properties">
                         <span>New Development</span>
                     </button>
-                    <button type="button" class="quick-filter-button" data-filter="frontline-beach" 
-                            aria-pressed="false" aria-label="Filter by Frontline Beach properties">
+                    <button type="button" class="quick-filter-button" data-filter="frontline-beach" aria-pressed="false"
+                        aria-label="Filter by Frontline Beach properties">
                         <span>Frontline Beach</span>
                     </button>
-                    <button type="button" class="quick-filter-button" data-filter="frontline-golf" 
-                            aria-pressed="false" aria-label="Filter by Frontline Golf properties">
+                    <button type="button" class="quick-filter-button" data-filter="frontline-golf" aria-pressed="false"
+                        aria-label="Filter by Frontline Golf properties">
                         <span>Frontline Golf</span>
                     </button>
-                    <button type="button" class="quick-filter-button" data-filter="exclusive-offers" 
-                            aria-pressed="false" aria-label="Filter by Exclusive Offers properties">
+                    <button type="button" class="quick-filter-button" data-filter="exclusive-offers"
+                        aria-pressed="false" aria-label="Filter by Exclusive Offers properties">
                         <span>Exclusive Offers</span>
                     </button>
-                    <button type="button" class="quick-filter-button" data-filter="modern" 
-                            aria-pressed="false" aria-label="Filter by Modern properties">
+                    <button type="button" class="quick-filter-button" data-filter="modern" aria-pressed="false"
+                        aria-label="Filter by Modern properties">
                         <span>Modern</span>
                     </button>
                 </div>
@@ -2220,12 +2416,12 @@ get_header();
 
             </div>
         </div>
-    <!-- Quick Filters Section (hidden by default) -->
-    <div class="filters-toggle-container-2">
-                    <button type="button" class="filters-toggle-button" id="search-filters-toggle">
-            <i aria-hidden="true" class="icon icon-down-arrow1"></i>
-            <span>Search Filters</span>
-        </button>
+        <!-- Quick Filters Section (hidden by default) -->
+        <div class="filters-toggle-container-2">
+            <button type="button" class="filters-toggle-button" id="search-filters-toggle">
+                <i aria-hidden="true" class="icon icon-down-arrow1"></i>
+                <span>Search Filters</span>
+            </button>
         </div>
         <!-- Filters Section (hidden by default) - Now positioned under Quick Filters -->
         <div class="filters-section">
@@ -2730,11 +2926,91 @@ get_header();
                         </div>
                     </div>
 
+
+
+                    <!-- Bedrooms -->
+                    <div class="form-group">
+                        <div class="custom-select" data-filter="bedrooms">
+                            <div class="select-header">
+                                <span class="selected-text">Bedrooms</span>
+                                <span class="select-arrow">
+                                    <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="select-dropdown">
+                                <div class="search-box">
+                                    <input type="text" placeholder="Search bedrooms...">
+                                </div>
+                                <hr class="select-divider">
+                                <div class="options-container">
+                                    <div class="option-group">
+                                        <div class="group-header">
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-all" type="checkbox" name="bedrooms"
+                                                    value="all" />
+                                                <label class="cbx" for="bedrooms-all">
+                                                    <span>All Bedrooms</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="group-items">
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-0" type="checkbox" name="bedrooms"
+                                                    value="0" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-0">
+                                                    <span>0</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-1" type="checkbox" name="bedrooms"
+                                                    value="1" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-1">
+                                                    <span>1</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-2" type="checkbox" name="bedrooms"
+                                                    value="2" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-2">
+                                                    <span>2</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-3" type="checkbox" name="bedrooms"
+                                                    value="3" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-3">
+                                                    <span>3</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-4" type="checkbox" name="bedrooms"
+                                                    value="4" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-4">
+                                                    <span>4</span>
+                                                </label>
+                                            </div>
+                                            <div class="checkbox-wrapper-4">
+                                                <input class="inp-cbx" id="bedrooms-5" type="checkbox" name="bedrooms"
+                                                    value="5" data-parent="all" />
+                                                <label class="cbx" for="bedrooms-5">
+                                                    <span>5+</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <!-- Price -->
                     <div class="form-group">
                         <div class="custom-select price-filter" data-filter="price">
                             <div class="select-header">
-                                <span class="selected-text">Price Min</span>
+                                <span class="selected-text">Price</span>
                                 <span class="select-arrow">
                                     <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
@@ -2872,100 +3148,6 @@ get_header();
                         </div>
                     </div>
 
-                    <!-- Bedrooms -->
-                    <div class="form-group">
-                        <div class="custom-select" data-filter="bedrooms">
-                            <div class="select-header">
-                                <span class="selected-text">Bedrooms</span>
-                                <span class="select-arrow">
-                                    <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
-                                            stroke-linecap="round" stroke-linejoin="round"></path>
-                                    </svg>
-                                </span>
-                            </div>
-                            <div class="select-dropdown">
-                                <div class="search-box">
-                                    <input type="text" placeholder="Search bedrooms...">
-                                </div>
-                                <hr class="select-divider">
-                                <div class="options-container">
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-all" type="checkbox" name="bedrooms"
-                                                    value="all" />
-                                                <label class="cbx" for="bedrooms-all">
-                                                    <span>All Bedrooms</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-0" type="checkbox" name="bedrooms"
-                                                    value="0" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-0">
-                                                    <span>0</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-1" type="checkbox" name="bedrooms"
-                                                    value="1" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-1">
-                                                    <span>1</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-2" type="checkbox" name="bedrooms"
-                                                    value="2" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-2">
-                                                    <span>2</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-3" type="checkbox" name="bedrooms"
-                                                    value="3" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-3">
-                                                    <span>3</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-4" type="checkbox" name="bedrooms"
-                                                    value="4" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-4">
-                                                    <span>4</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="bedrooms-5" type="checkbox" name="bedrooms"
-                                                    value="5" data-parent="all" />
-                                                <label class="cbx" for="bedrooms-5">
-                                                    <span>5+</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Reference -->
-                    <div class="form-group">
-                        <div class="reference-input-container">
-                            <input type="text" id="reference-input" name="reference" placeholder="Reference"
-                                class="reference-input filter-input" data-filter="reference">
-                        </div>
-                    </div>
-
-                    <!-- Search Properties Button -->
-                    <div class="form-group">
-                        <div class="search-properties-row">
-                            <button type="button" class="search-properties-button">
-                                <span>Search Properties</span>
-                            </button>
-                        </div>
-                    </div>
 
                 </div>
 
@@ -2973,88 +3155,8 @@ get_header();
                 <div class="advanced-filters-container">
                     <div class="advanced-filters-grid">
 
-
-                        <!-- Bathrooms - Moved from basic filters -->
-                        <div class="form-group">
-                            <div class="custom-select" data-filter="bathrooms">
-                                <div class="select-header">
-                                    <span class="selected-text">Bathrooms</span>
-                                    <span class="select-arrow">
-                                        <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
-                                                stroke-linecap="round" stroke-linejoin="round"></path>
-                                        </svg>
-                                    </span>
-                                </div>
-                                <div class="select-dropdown">
-                                    <div class="search-box">
-                                        <input type="text" placeholder="Search bathrooms...">
-                                    </div>
-                                    <hr class="select-divider">
-                                    <div class="options-container">
-                                        <div class="option-group">
-                                            <div class="group-header">
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-all" type="checkbox"
-                                                        name="bathrooms" value="all" />
-                                                    <label class="cbx" for="bathrooms-all">
-                                                        <span>All Bathrooms</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div class="group-items">
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-0" type="checkbox"
-                                                        name="bathrooms" value="0" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-0">
-                                                        <span>0</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-1" type="checkbox"
-                                                        name="bathrooms" value="1" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-1">
-                                                        <span>1</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-2" type="checkbox"
-                                                        name="bathrooms" value="2" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-2">
-                                                        <span>2</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-3" type="checkbox"
-                                                        name="bathrooms" value="3" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-3">
-                                                        <span>3</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-4" type="checkbox"
-                                                        name="bathrooms" value="4" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-4">
-                                                        <span>4</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="bathrooms-5" type="checkbox"
-                                                        name="bathrooms" value="5" data-parent="all" />
-                                                    <label class="cbx" for="bathrooms-5">
-                                                        <span>5+</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Features -->
-                        <div class="form-group">
+  <!-- Features -->
+  <div class="form-group">
                             <div class="custom-select" data-filter="features">
                                 <div class="select-header">
                                     <span class="selected-text">Features</span>
@@ -3294,12 +3396,12 @@ get_header();
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Min Built Size -->
-                        <div class="form-group">
+                         <!-- Min Built Size -->
+                         <div class="form-group">
                             <div class="custom-select" data-filter="min-built">
                                 <div class="select-header">
-                                    <span class="selected-text">Choose size</span>
+                                    <span class="selected-text">
+                                    Built min.</span>
                                     <span class="select-arrow">
                                         <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
@@ -3358,6 +3460,84 @@ get_header();
                                                         name="min-built" value="300" data-parent="any" />
                                                     <label class="cbx" for="min-built-300">
                                                         <span>300+ m²</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Bathrooms - Moved from basic filters -->
+                        <div class="form-group">
+                            <div class="custom-select" data-filter="bathrooms">
+                                <div class="select-header">
+                                    <span class="selected-text">Bathrooms</span>
+                                    <span class="select-arrow">
+                                        <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
+                                                stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <div class="select-dropdown">
+                                    <div class="search-box">
+                                        <input type="text" placeholder="Search bathrooms...">
+                                    </div>
+                                    <hr class="select-divider">
+                                    <div class="options-container">
+                                        <div class="option-group">
+                                            <div class="group-header">
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-all" type="checkbox"
+                                                        name="bathrooms" value="all" />
+                                                    <label class="cbx" for="bathrooms-all">
+                                                        <span>All Bathrooms</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="group-items">
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-0" type="checkbox"
+                                                        name="bathrooms" value="0" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-0">
+                                                        <span>0</span>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-1" type="checkbox"
+                                                        name="bathrooms" value="1" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-1">
+                                                        <span>1</span>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-2" type="checkbox"
+                                                        name="bathrooms" value="2" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-2">
+                                                        <span>2</span>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-3" type="checkbox"
+                                                        name="bathrooms" value="3" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-3">
+                                                        <span>3</span>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-4" type="checkbox"
+                                                        name="bathrooms" value="4" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-4">
+                                                        <span>4</span>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox-wrapper-4">
+                                                    <input class="inp-cbx" id="bathrooms-5" type="checkbox"
+                                                        name="bathrooms" value="5" data-parent="all" />
+                                                    <label class="cbx" for="bathrooms-5">
+                                                        <span>5+</span>
                                                     </label>
                                                 </div>
                                             </div>
@@ -3443,84 +3623,66 @@ get_header();
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Sort By -->
-                        <div class="form-group">
-                            <div class="custom-select" data-filter="sort">
-                                <div class="select-header">
-                                    <span class="selected-text">Sort</span>
-                                    <span class="select-arrow">
-                                        <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
-                                                stroke-linecap="round" stroke-linejoin="round"></path>
-                                        </svg>
-                                    </span>
-                                </div>
-                                <div class="select-dropdown">
-                                    <div class="search-box">
-                                        <input type="text" placeholder="Search sorting...">
-                                    </div>
-                                    <hr class="select-divider">
-                                    <div class="options-container">
-                                        <div class="option-group">
-                                            <div class="group-header">
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="sort-default" type="checkbox" name="sort"
-                                                        value="default" />
-                                                    <label class="cbx" for="sort-default">
-                                                        <span>Default</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div class="group-items">
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="sort-price-asc" type="checkbox"
-                                                        name="sort" value="price-asc" data-parent="default" />
-                                                    <label class="cbx" for="sort-price-asc">
-                                                        <span>Price: Low to High</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="sort-price-desc" type="checkbox"
-                                                        name="sort" value="price-desc" data-parent="default" />
-                                                    <label class="cbx" for="sort-price-desc">
-                                                        <span>Price: High to Low</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="sort-date-desc" type="checkbox"
-                                                        name="sort" value="date-desc" data-parent="default" />
-                                                    <label class="cbx" for="sort-date-desc">
-                                                        <span>Newest First</span>
-                                                    </label>
-                                                </div>
-                                                <div class="checkbox-wrapper-4">
-                                                    <input class="inp-cbx" id="sort-size-desc" type="checkbox"
-                                                        name="sort" value="size-desc" data-parent="default" />
-                                                    <label class="cbx" for="sort-size-desc">
-                                                        <span>Size: Largest First</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                    <div class="search-properties-row filter-actions-row">
+                        <div class="form-group reference-col">
+                            <div class="reference-input-container">
+                                <input type="text" id="reference-input" name="reference" placeholder="Reference"
+                                    class="reference-input filter-input" data-filter="reference">
                             </div>
                         </div>
-                        <div class="clear-filters-row">
+                        <div class="filter-buttons-col">
                             <button type="button" class="clear-all-filters">
                                 <span>Clear All Selections</span>
+                            </button>
+                            <button type="button" class="search-properties-button">
+                                <span>Search Properties</span>
                             </button>
                         </div>
                     </div>
                 </div>
-
-
             </form>
         </div>
-        <div class="results-count" id="results-count">
-            Loading properties...
+        <div class="results-sort-row">
+            <div class="results-count" id="results-count">
+                <span id="property-count">0</span> Results Found
+            </div>
+            
+            <!-- Sort By -->
+            <div class="form-group sort-filter-container">
+                <div class="custom-select" data-filter="sort">
+                    <div class="select-header">
+                        <span class="selected-text">Sort</span>
+                        <span class="select-arrow">
+                            <svg class="arrow-svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 14.5l5-5 5 5" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="select-dropdown sort-dropdown">
+                        <div class="sort-options">
+                            <div class="sort-option" data-value="default">
+                                <span>Default</span>
+                            </div>
+                            <div class="sort-option" data-value="price-asc">
+                                <span>Price: Low to High</span>
+                            </div>
+                            <div class="sort-option" data-value="price-desc">
+                                <span>Price: High to Low</span>
+                            </div>
+                            <div class="sort-option" data-value="date-desc">
+                                <span>Newest First</span>
+                            </div>
+                            <div class="sort-option" data-value="size-desc">
+                                <span>Size: Largest First</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <!-- Map and Properties Section -->
         <div class="property-search-map-container">
@@ -3571,6 +3733,21 @@ get_header();
         // Initialize property search system
         document.addEventListener('DOMContentLoaded', function () {
             console.log('Initializing Property Search System...');
+
+            // Check if already initialized and has a map
+            if (window.searchByMap && window.searchByMap.map) {
+                console.log('Property Search already has a map, skipping...');
+                return;
+            }
+
+            // Check if we've already tried to initialize and it failed
+            if (window.propertySearchInitialized && (!window.searchByMap || !window.searchByMap.map)) {
+                console.log('Property Search initialization already attempted and failed, skipping...');
+                return;
+            }
+
+            // Mark as attempting initialization
+            window.propertySearchInitialized = true;
 
             // Create search instance
             window.searchByMap = new SearchByMap({

@@ -3451,20 +3451,7 @@ textarea {
     height: auto !important;
   }
 }
-.clear-all-filters {
-  background: #fff;
-  color: #EA682F;
-  border: 1px solid #ddd;
-  border-radius: 2px !important;
-  padding: 8px 16px !important;
-  font-size: 15px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
+
 
 .quick-filters-section .quick-filters-container .clear-all-filters:hover {
   background: var( --e-global-color-475fe97 );
@@ -3608,4 +3595,191 @@ font-size: var(--e-global-typography-accent-font-size);
   transform: matrix(1, 0, 0, 1, 0, -12.8008);
   unicode-bidi: isolate;
   vertical-align: baseline;
+}
+
+/* Layout for the reference and buttons row */
+.filter-actions-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.reference-col {
+  flex: 0 0 75%;
+  max-width: 75%;
+  display: flex;
+  align-items: stretch;
+}
+
+.filter-buttons-col {
+  flex: 0 0 25%;
+  max-width: 25%;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+
+/* Search Properties button styling */
+.search-properties-button {
+  appearance: button;
+  background-color: rgb(234, 104, 47);
+  border: 1px solid rgb(234, 104, 47);
+  border-radius: 2px;
+  box-sizing: border-box;
+  color: rgb(255, 255, 255);
+  cursor: pointer;
+  display: inline-block;
+  font-family: Onest, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  height: 36px;
+  line-height: 13px;
+  margin: 0;
+  overflow: hidden;
+  padding: 9px 0 10px 0;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  user-select: none;
+  vertical-align: middle;
+  width: 100%;
+}
+
+.search-properties-button:hover,
+.search-properties-button:focus {
+  background-color: #d95c0b;
+  border-color: #d95c0b;
+  color: #fff;
+}
+
+/* Clear All Sections button styling */
+.clear-all-filters {
+  background-color: rgb(255, 255, 255);
+  border: 1px solid rgb(76, 75, 66);
+  border-radius: 2px;
+  box-shadow: none;
+  box-sizing: border-box;
+  color: rgb(0, 0, 0);
+  cursor: pointer;
+  display: block;
+  font-family: Onest, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  height: 36px;
+  line-height: 25.6px;
+  margin: 0;
+  outline: none;
+  overflow: hidden;
+  padding: 5px 0 10px 0;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  user-select: none;
+  vertical-align: middle;
+  width: 100%;
+}
+
+.clear-all-filters:hover,
+.clear-all-filters:focus {
+  background-color: #f5f5f5;
+  border-color: #4c4b42;
+  color: #000;
+}
+
+/* Responsive: stack on mobile */
+@media (max-width: 900px) {
+  .filter-actions-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .reference-col,
+  .filter-buttons-col {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+  .filter-buttons-col {
+    flex-direction: row;
+  }
+}
+
+/* Results and sort row layout */
+.results-sort-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+}
+
+/* Results count styling */
+.results-count {
+  color: rgb(119, 119, 119);
+  font-family: Onest, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 25.6px;
+  padding: 8px;
+  margin: 0;
+  flex: 1;
+}
+
+/* Sort filter container styling */
+.sort-filter-container {
+  margin: 0;
+  min-width: 100px;
+  max-width: 200px;
+}
+
+.sort-filter-container .custom-select {
+  width: 100%;
+}
+
+.sort-filter-container .select-header {
+  min-width: 100px;
+  max-width: 200px;
+  width: auto;
+}
+
+/* Simplified sort dropdown styling */
+.sort-dropdown {
+  position: absolute;
+  top: 100%;
+  left: -50px;
+  min-width: 250px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.sort-options {
+  padding: 4px 0;
+}
+
+.sort-option {
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 14px;
+  color: #333;
+}
+
+.sort-option:hover {
+  background-color: #f5f5f5;
+}
+
+.sort-option.active {
+  background-color: #e6f3ff;
+  color: #0066cc;
+}
+
+.sort-option span {
+  display: block;
+  white-space: normal;
+  word-wrap: break-word;
 }

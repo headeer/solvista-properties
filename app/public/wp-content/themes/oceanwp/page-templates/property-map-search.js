@@ -23,11 +23,30 @@ const globalFilters = {
 // Add sorting options
 const sortOptions = {
     'default': { label: 'Default', fn: (a, b) => 0 },
-    'price-asc': { label: 'Price (Low to High)', fn: (a, b) => parseInt(a.price || 0) - parseInt(b.price || 0) },
-    'price-desc': { label: 'Price (High to Low)', fn: (a, b) => parseInt(b.price || 0) - parseInt(a.price || 0) },
-    'size-asc': { label: 'Size (Small to Large)', fn: (a, b) => parseInt(a.propertySize || 0) - parseInt(b.propertySize || 0) },
-    'size-desc': { label: 'Size (Large to Small)', fn: (a, b) => parseInt(b.propertySize || 0) - parseInt(a.propertySize || 0) },
-    'newest': { label: 'Newest First', fn: (a, b) => new Date(b.dateAdded || 0) - new Date(a.dateAdded || 0) }
+    'price-asc': { label: 'Price: Low to High', fn: (a, b) => {
+        const priceA = parseInt(a.price) || 0;
+        const priceB = parseInt(b.price) || 0;
+        console.log(`[SORT COMPARE] ${a.id}: ${priceA} vs ${b.id}: ${priceB}`);
+        return priceA - priceB;
+    }},
+    'price-desc': { label: 'Price: High to Low', fn: (a, b) => {
+        const priceA = parseInt(a.price) || 0;
+        const priceB = parseInt(b.price) || 0;
+        console.log(`[SORT COMPARE] ${a.id}: ${priceA} vs ${b.id}: ${priceB}`);
+        return priceB - priceA;
+    }},
+    'size-desc': { label: 'Size: Largest First', fn: (a, b) => {
+        const sizeA = parseInt(a.propertySize) || 0;
+        const sizeB = parseInt(b.propertySize) || 0;
+        console.log(`[SORT COMPARE] ${a.id}: ${sizeA} vs ${b.id}: ${sizeB}`);
+        return sizeB - sizeA;
+    }},
+    'date-desc': { label: 'Newest First', fn: (a, b) => {
+        const dateA = new Date(a.dateAdded || 0);
+        const dateB = new Date(b.dateAdded || 0);
+        console.log(`[SORT COMPARE] ${a.id}: ${dateA} vs ${b.id}: ${dateB}`);
+        return dateB - dateA;
+    }}
 };
 
 // Global loader functions
@@ -111,6 +130,7 @@ const DEBUG = true;
 // Helper function for logging
 function debug(...args) {
     if (DEBUG) {
+        console.log('[DEBUG]', ...args);
     }
 }
 
@@ -345,6 +365,12 @@ let cityBoundaryLayers = {};
 // Property Search Map Script
 class SearchByMap {
     constructor(config = {}) {
+        // Check if already initialized
+        if (window.searchByMap && window.searchByMap.initialized) {
+            console.log('[CONSTRUCTOR] SearchByMap already initialized, returning existing instance');
+            return window.searchByMap;
+        }
+        
         this.config = {
             apiUrl: 'https://solvistaproperty.com/wp-json/resales/v1/map-properties',
             hasApiKey: true,
@@ -388,15 +414,39 @@ class SearchByMap {
         this.currentLoadingStage = 0;
         
         // Store instance in window object for global access
-        // If there's already an instance, destroy it first
-        if (window.searchByMap && typeof window.searchByMap.destroy === 'function') {
-            window.searchByMap.destroy();
+        // If there's already an instance, only destroy if it's not the same instance and the existing one is truly broken
+        if (window.searchByMap && window.searchByMap !== this && typeof window.searchByMap.destroy === 'function') {
+            // Only destroy if the existing instance is completely broken (no map at all)
+            if (!window.searchByMap.map) {
+                console.log('[CONSTRUCTOR] Destroying broken existing SearchByMap instance (no map)');
+                window.searchByMap.destroy();
+            } else {
+                console.log('[CONSTRUCTOR] Existing instance has map, keeping it');
+                return; // Don't replace the instance that has a map
+            }
         }
         window.searchByMap = this;
+        
+        // Initialize pending property shows array
+        this.pendingPropertyShow = [];
+        
+        // Restore any pending property shows from previous instance
+        if (window.pendingPropertyShows && window.pendingPropertyShows.length > 0) {
+            console.log('[CONSTRUCTOR] Restoring', window.pendingPropertyShows.length, 'pending property shows');
+            this.pendingPropertyShow = [...window.pendingPropertyShows];
+            // Don't clear window storage immediately - let it be cleared after successful processing
+        } else {
+            console.log('[CONSTRUCTOR] No pending property shows to restore from window');
+        }
+        
+
         
         // Initialize debounce timer
         this.debounceTimer = null;
         this.lastDebounceCall = 0;
+        this.isPropertyFocused = false;
+        this.propertyFocusTimeout = null;
+        this.propertyFocusDuration = 1500; // ms, adjust as needed
     }
 
     // Create debounced version of loadProperties that returns a Promise
@@ -443,6 +493,12 @@ class SearchByMap {
 
     async initialize() {
         try {
+            // Prevent multiple initializations of the same instance
+            if (this.initialized) {
+                console.log('[INIT] Already initialized, skipping');
+                return;
+            }
+            
             debug('Initializing SearchByMap');
             await this.loadScripts();
             
@@ -468,6 +524,24 @@ class SearchByMap {
             this.updateResultsCount();
             
             this.initialized = true;
+            
+            // Process any pending property shows that were queued before map was ready
+            this.processPendingPropertyShows();
+            
+            // Try a few more times with delays to ensure pending shows are processed
+            setTimeout(() => {
+                this.processPendingPropertyShows();
+            }, 1000);
+            
+            setTimeout(() => {
+                this.processPendingPropertyShows();
+            }, 2000);
+            
+            setTimeout(() => {
+                this.processPendingPropertyShows();
+            }, 3000);
+            
+
         } catch (error) {
             console.error('Error initializing map:', error);
             throw error; // Re-throw to allow caller to handle
@@ -546,13 +620,13 @@ class SearchByMap {
         });
 
         // Add OpenStreetMap tile layer with custom style
-        this.mapStyle = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+        this.mapStyle = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 17,
-            // Set lower detail levels
+            maxZoom: 19,
+            // Standard tile configuration
             detectRetina: true,
-            tileSize: 512,
-            zoomOffset: -1
+            tileSize: 256,
+            zoomOffset: 0
         }).addTo(this.map);
 
         // Add grayscale filter to map
@@ -614,12 +688,24 @@ class SearchByMap {
                 this.markerCluster.options.disableClusteringAtZoom = 17;
             }
         });
+        
+        // Mark map as loaded when it's fully initialized
+        this.map._loaded = true;
 
         // Add debounced event listeners for map movement and zoom
         this.map.on('moveend', () => this.debouncedCheckVisibleCities());
         this.map.on('zoomend', () => {
             this.debouncedCheckVisibleCities();
             this.handleZoomChange();
+        });
+        
+        // Prevent automatic popup closing during property focus
+        this.map.on('popupclose', (e) => {
+            if (this.preventPopupClose) {
+                console.log('[POPUP CLOSE] Preventing popup close during property focus');
+                e.popup.openOn(this.map);
+                return false;
+            }
         });
         
         // Store initial zoom level
@@ -637,11 +723,25 @@ class SearchByMap {
     destroy() {
         console.log('[MAP CLEANUP] Destroying map instance');
         
+        // Preserve pending property shows before destroying
+        if (this.pendingPropertyShow && this.pendingPropertyShow.length > 0) {
+            console.log('[MAP CLEANUP] Preserving', this.pendingPropertyShow.length, 'pending property shows');
+            window.pendingPropertyShows = [...this.pendingPropertyShow];
+        } else if (window.pendingPropertyShows && window.pendingPropertyShows.length > 0) {
+            console.log('[MAP CLEANUP] Window already has', window.pendingPropertyShows.length, 'pending property shows, keeping them');
+        } else {
+            console.log('[MAP CLEANUP] No pending property shows to preserve');
+        }
+        
+        // Clear any pending timers
+        
         // Clear any pending timers
         if (this.debounceTimer) {
             clearTimeout(this.debounceTimer);
             this.debounceTimer = null;
         }
+        
+
         
         if (this.zoomDebounceTimer) {
             clearTimeout(this.zoomDebounceTimer);
@@ -834,6 +934,12 @@ class SearchByMap {
             // Draw boundary
             try {
                 console.log(`[DEBUG] Drawing boundary for ${cityName}`);
+                // Check if map is still available before drawing
+                if (!this.map) {
+                    console.warn(`[updateCityOverlays] Map is not available, skipping boundary for ${cityName}`);
+                    return;
+                }
+                
                 const layer = L.geoJSON(geojson, {
                     style: {
                         color: '#EA682F',
@@ -952,6 +1058,12 @@ class SearchByMap {
     async loadProperties(page = 1) {
         console.log('[LOADPROPERTIES DEBUG] Called with page:', page);
         console.log('[LOADPROPERTIES DEBUG] Current isLoading state:', this.isLoading);
+        
+        // Check if map is initialized
+        if (!this.map) {
+            console.log('[LOADPROPERTIES DEBUG] Map not initialized yet, skipping loadProperties');
+            return;
+        }
         
         if (this.isLoading) {
             console.log('[LOADPROPERTIES DEBUG] Already loading, returning early');
@@ -1143,6 +1255,9 @@ class SearchByMap {
 
 
     processProperties(properties) {
+        console.log('[PROCESS PROPERTIES] Processing', properties.length, 'properties');
+        console.log('[PROCESS PROPERTIES] Sample property:', properties[0]);
+        
         // Create a map to track coordinates and their counts
         const coordinateMap = new Map();
 
@@ -1184,7 +1299,7 @@ class SearchByMap {
             // Create marker with validated coordinates and offset
             const markerLatLng = [latitude + offset.lat, longitude + offset.lng];
 
-            return {
+            const processedProperty = {
                 id: property.reference,
                 reference: property.reference,
                 title: property.reference,
@@ -1208,6 +1323,18 @@ class SearchByMap {
                 isReduced: false,
                 url: property.propertyUrl
             };
+            
+            // Log first few properties for debugging
+            if (properties.indexOf(property) < 3) {
+                console.log('[PROCESS PROPERTIES] Processed property', properties.indexOf(property) + 1, ':', {
+                    id: processedProperty.id,
+                    price: processedProperty.price,
+                    propertySize: processedProperty.propertySize,
+                    dateAdded: processedProperty.dateAdded
+                });
+            }
+            
+            return processedProperty;
         });
     }
 
@@ -1267,6 +1394,9 @@ class SearchByMap {
         // Sort properties based on selected sort order
         this.sortProperties();
 
+        // Create sorting dropdown
+        this.createSortingDropdown(container);
+
         // Create properties grid
         const propertiesGrid = document.createElement('div');
         propertiesGrid.className = 'properties-grid';
@@ -1305,16 +1435,21 @@ class SearchByMap {
 
                     // Create popup content
                     const popupContent = this.createPropertyPopup(property);
+                    console.log(`[MARKER CREATION] Created popup for property ${property.id}:`, popupContent ? 'Success' : 'Failed');
+                    
                     marker.bindPopup(popupContent, {
                         offset: L.point(0, -150), // Adjusted to position popup lower
                         className: 'property-popup',
                         maxWidth: 300,
                         minWidth: 200
                     });
+                    
+                    console.log(`[MARKER CREATION] Bound popup to marker for property ${property.id}, popup exists:`, !!marker.getPopup());
 
                     // Add click event to marker
                     marker.on('click', (e) => {
                         this.showPropertyOnMap(property);
+                        this.highlightPropertyCard(property.id);
                     });
 
                     this.markers.push(marker);
@@ -1332,68 +1467,101 @@ class SearchByMap {
                 this.createPropertyCard(property, propertiesGrid);
             });
         }
+        
+        // Process any pending property shows after properties are displayed
+        this.processPendingPropertyShows();
+        
+        // Also try to process any pending shows that might have been waiting for markers
+        setTimeout(() => {
+            this.processPendingPropertyShows();
+        }, 500);
+        
+        setTimeout(() => {
+            this.processPendingPropertyShows();
+        }, 1500);
+        
+        setTimeout(() => {
+            this.processPendingPropertyShows();
+        }, 3000);
     }
 
     // New method to sort properties
     sortProperties() {
-        if (!this.properties || this.properties.length === 0) return;
+        if (!this.properties || this.properties.length === 0) {
+            console.log('[SORT] No properties to sort');
+            return;
+        }
 
-        debug('Sorting properties by:', globalFilters.sortOrder);
+        console.log('[SORT] Sorting properties by:', globalFilters.sortOrder);
+        console.log('[SORT] Properties before sorting:', this.properties.length);
         
         // Get sorting function from options
         const sortOption = sortOptions[globalFilters.sortOrder] || sortOptions.default;
+        console.log('[SORT] Using sort option:', sortOption.label);
         
         // Apply sorting
         this.properties.sort(sortOption.fn);
         
-        debug('Sorted properties:', this.properties.length);
+        console.log('[SORT] Properties after sorting:', this.properties.length);
+        
+        // Log first few properties to verify sorting
+        if (this.properties.length > 0) {
+            console.log('[SORT] First 3 properties after sorting:');
+            this.properties.slice(0, 3).forEach((prop, index) => {
+                console.log(`[SORT] ${index + 1}. ID: ${prop.id}, Price: ${prop.price}, Size: ${prop.propertySize}`);
+            });
+        }
     }
 
     // New method to create sorting dropdown
     createSortingDropdown(container) {
-        // Check if sorting dropdown already exists
-        if (document.getElementById('property-sorting-dropdown')) return;
+        console.log('[SORT DROPDOWN] Setting up existing sorting dropdown');
         
-        // Create sorting toolbar
-        const sortingToolbar = document.createElement('div');
-        sortingToolbar.className = 'property-sorting-toolbar';
-        sortingToolbar.innerHTML = `
-            <div class="sorting-container">
-                <label for="property-sorting-dropdown">Sort By:</label>
-                <select id="property-sorting-dropdown" class="sorting-dropdown">
-                    ${Object.entries(sortOptions).map(([key, option]) => 
-                        `<option value="${key}" ${globalFilters.sortOrder === key ? 'selected' : ''}>${option.label}</option>`
-                    ).join('')}
-                </select>
-            </div>
-        `;
-        
-        // Insert before the properties grid
-        const propertiesGrid = container.querySelector('.properties-grid');
-        if (propertiesGrid) {
-            container.insertBefore(sortingToolbar, propertiesGrid);
-        } else {
-            container.appendChild(sortingToolbar);
+        // Find the existing sorting dropdown
+        const sortDropdown = document.querySelector('.sort-dropdown');
+        if (!sortDropdown) {
+            console.log('[SORT DROPDOWN] Existing sort dropdown not found');
+            return;
         }
         
-        // Add event listener to dropdown
-        const sortingDropdown = document.getElementById('property-sorting-dropdown');
-        if (sortingDropdown) {
-            sortingDropdown.addEventListener('change', (e) => {
-                const newSortOrder = e.target.value;
-                debug('Sort order changed to:', newSortOrder);
+        // Find the sort options
+        const sortOptions = sortDropdown.querySelectorAll('.sort-option');
+        console.log('[SORT DROPDOWN] Found', sortOptions.length, 'sort options');
+        
+        // Add click event listeners to each sort option
+        sortOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const newSortOrder = option.dataset.value;
+                console.log('[SORT DROPDOWN] Sort option clicked:', newSortOrder);
+                
+                // Update the selected text
+                const selectedText = document.querySelector('.custom-select[data-filter="sort"] .selected-text');
+                if (selectedText) {
+                    selectedText.textContent = option.querySelector('span').textContent;
+                }
                 
                 // Update global filter
                 globalFilters.sortOrder = newSortOrder;
+                console.log('[SORT DROPDOWN] Updated globalFilters.sortOrder to:', globalFilters.sortOrder);
+                
+                // Close the dropdown
+                const customSelect = document.querySelector('.custom-select[data-filter="sort"]');
+                if (customSelect) {
+                    customSelect.classList.remove('active');
+                }
                 
                 // Sort properties and update display without fetching from API
                 this.sortProperties();
                 
                 // Just redisplay the properties without making an API call
-                const container = document.querySelector('.property-list');
-                if (container) {
-                    const propertiesGrid = container.querySelector('.properties-grid');
+                const propertyListContainer = document.querySelector('.property-list');
+                if (propertyListContainer) {
+                    const propertiesGrid = propertyListContainer.querySelector('.properties-grid');
                     if (propertiesGrid) {
+                        console.log('[SORT DROPDOWN] Clearing and recreating property cards');
                         // Clear existing property cards
                         propertiesGrid.innerHTML = '';
                         
@@ -1401,13 +1569,43 @@ class SearchByMap {
                         this.properties.forEach(property => {
                             this.createPropertyCard(property, propertiesGrid);
                         });
+                        console.log('[SORT DROPDOWN] Recreated', this.properties.length, 'property cards');
+                    } else {
+                        console.log('[SORT DROPDOWN] Properties grid not found');
                     }
+                } else {
+                    console.log('[SORT DROPDOWN] Property list container not found');
                 }
                 
                 // Update URL with new sort order
                 this.updateUrlWithFilters();
             });
+        });
+        
+        // Also add click event to the select header to toggle dropdown
+        const selectHeader = document.querySelector('.custom-select[data-filter="sort"] .select-header');
+        if (selectHeader) {
+            selectHeader.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const customSelect = document.querySelector('.custom-select[data-filter="sort"]');
+                if (customSelect) {
+                    customSelect.classList.toggle('active');
+                    console.log('[SORT DROPDOWN] Toggled dropdown visibility');
+                }
+            });
         }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const customSelect = document.querySelector('.custom-select[data-filter="sort"]');
+            if (customSelect && !customSelect.contains(e.target)) {
+                customSelect.classList.remove('active');
+            }
+        });
+        
+        console.log('[SORT DROPDOWN] Successfully set up sorting dropdown with', sortOptions.length, 'options');
     }
 
     updateFilters(newFilters) {
@@ -2094,6 +2292,17 @@ class SearchByMap {
                 });
             }
 
+            // Clear highlights when clicking on map (outside markers)
+            if (this.map) {
+                this.map.on('click', (e) => {
+                    // Only clear if clicking on the map itself, not on markers
+                    if (e.originalEvent.target.classList.contains('leaflet-interactive') ||
+                        e.originalEvent.target.classList.contains('leaflet-pane')) {
+                        this.clearAllHighlights();
+                    }
+                });
+            }
+
             // Add global click handler for all dropdowns
             document.addEventListener('click', (e) => {
                 // Close all select dropdowns when clicking outside
@@ -2141,6 +2350,21 @@ class SearchByMap {
                 };
 
                 this.map.on('moveend', () => {
+                    console.log('[MOVEEND DEBUG] Moveend event triggered');
+                    console.log('[MOVEEND DEBUG] this.isPropertyFocused:', this.isPropertyFocused);
+                    
+                    if (this.isPropertyFocused) {
+                        console.log('[MOVEEND DEBUG] Property focused, skipping property reload');
+                        return;
+                    }
+                    
+                    // Prevent popup closing during property focus
+                    if (this.preventPopupClose) {
+                        console.log('[MOVEEND DEBUG] Popup close prevented during property focus');
+                        return;
+                    }
+                    
+                    console.log('[MOVEEND DEBUG] Property not focused, proceeding with reload');
                     if (isMapLoading) return;
                     if (mapMoveTimeout) clearTimeout(mapMoveTimeout);
                     mapMoveTimeout = setTimeout(async () => {
@@ -2183,20 +2407,9 @@ class SearchByMap {
                                 } else if (window.searchByMap && typeof window.searchByMap.updateCheckboxesFromFilters === 'function') {
                                     window.searchByMap.updateCheckboxesFromFilters(globalFilters);
                                 }
-                                if (window.showGlobalLoader) {
-                                    window.showGlobalLoader();
-                                    isMapLoading = true;
-                                    disableMapMovement();
-                                }
-                                try {
-                                    await this.loadProperties(1);
-                                } catch (error) {
-                                    console.error('Error loading properties:', error);
-                                } finally {
-                                    if (window.hideGlobalLoader) window.hideGlobalLoader();
-                                    isMapLoading = false;
-                                    enableMapMovement();
-                                }
+                                // Don't trigger API call on map movement - only update UI
+                                console.log('[MAP MOVEMENT DEBUG] Map moved to new cities - only updating UI, no API call');
+                                // Removed: await this.loadProperties(1);
                             }
                         } else {
                         }
@@ -2304,11 +2517,10 @@ class SearchByMap {
                     // Update city overlay
                     this.updateCityOverlays(Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location]);
                     
+                    // Only update URL, don't trigger API call
                     this.updateUrlWithFilters();
                     
-                    // Use the proper loading mechanism with global loader
-                    console.log('[DROPDOWN DEBUG] Calling updateFilters instead of loadProperties directly');
-                    this.updateFilters({ location: newLocation });
+                    // Don't call loadProperties here - wait for Search Properties button
                 });
             }
 
@@ -2316,10 +2528,12 @@ class SearchByMap {
             const propertyTypeFilter = document.querySelector('.property-type-filter');
             if (propertyTypeFilter) {
                 propertyTypeFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Property type filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.propertyType = value === 'any' ? '' : value;
                     this.updateUrlWithFilters();
-                    this.loadPropertiesWithLoader(1);
+                    // Removed: this.loadPropertiesWithLoader(1);
+                    console.log('[FILTER DEBUG] Property type filter - only updated URL, no API call');
                 });
             }
 
@@ -2328,18 +2542,22 @@ class SearchByMap {
             const maxPriceFilter = document.querySelector('.max-price-filter');
             if (minPriceFilter) {
                 minPriceFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Min price filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.minPrice = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadPropertiesWithLoader(1);
+                    // Removed: this.loadPropertiesWithLoader(1);
+                    console.log('[FILTER DEBUG] Min price filter - only updated URL, no API call');
                 });
             }
             if (maxPriceFilter) {
                 maxPriceFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Max price filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.maxPrice = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadPropertiesWithLoader(1);
+                    // Removed: this.loadPropertiesWithLoader(1);
+                    console.log('[FILTER DEBUG] Max price filter - only updated URL, no API call');
                 });
             }
 
@@ -2347,10 +2565,12 @@ class SearchByMap {
             const minSizeFilter = document.querySelector('.min-size-filter');
             if (minSizeFilter) {
                 minSizeFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Min size filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.minSize = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    // Removed: this.loadProperties(1);
+                    console.log('[FILTER DEBUG] Min size filter - only updated URL, no API call');
                 });
             }
             
@@ -2358,10 +2578,12 @@ class SearchByMap {
             const maxSizeFilter = document.querySelector('.max-size-filter');
             if (maxSizeFilter) {
                 maxSizeFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Max size filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.maxSize = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    // Removed: this.loadProperties(1);
+                    console.log('[FILTER DEBUG] Max size filter - only updated URL, no API call');
                 });
             }
 
@@ -2369,10 +2591,12 @@ class SearchByMap {
             const bedroomsFilter = document.querySelector('.bedrooms-filter');
             if (bedroomsFilter) {
                 bedroomsFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Bedrooms filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.bedrooms = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    // Removed: this.loadProperties(1);
+                    console.log('[FILTER DEBUG] Bedrooms filter - only updated URL, no API call');
                 });
             }
 
@@ -2380,10 +2604,12 @@ class SearchByMap {
             const bathroomsFilter = document.querySelector('.bathrooms-filter');
             if (bathroomsFilter) {
                 bathroomsFilter.addEventListener('change', (e) => {
+                    console.log('[FILTER DEBUG] Bathrooms filter changed:', e.target.value);
                     const value = e.target.value;
                     globalFilters.bathrooms = value === 'any' ? 0 : parseInt(value);
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    // Removed: this.loadProperties(1);
+                    console.log('[FILTER DEBUG] Bathrooms filter - only updated URL, no API call');
                 });
             }
 
@@ -2392,13 +2618,15 @@ class SearchByMap {
             if (featuresCheckboxes.length > 0) {
                 featuresCheckboxes.forEach(checkbox => {
                     checkbox.addEventListener('change', (e) => {
+                        console.log('[FILTER DEBUG] Features filter changed:', checkbox.value, checkbox.checked);
                         const selectedFeatures = Array.from(featuresCheckboxes)
                             .filter(cb => cb.checked)
                             .map(cb => cb.value); // Use the value directly as it should be the ParamName
                         
                         globalFilters.features = selectedFeatures.join(',');
                         this.updateUrlWithFilters();
-                        this.loadProperties(1);
+                        // Removed: this.loadProperties(1);
+                        console.log('[FILTER DEBUG] Features filter - only updated URL, no API call');
                     });
                 });
             }
@@ -2408,6 +2636,7 @@ class SearchByMap {
             if (minBuiltCheckboxes.length > 0) {
                 minBuiltCheckboxes.forEach(checkbox => {
                     checkbox.addEventListener('change', (e) => {
+                        console.log('[FILTER DEBUG] Min built size filter changed:', checkbox.value);
                         // Uncheck all other min-built checkboxes
                         minBuiltCheckboxes.forEach(cb => {
                             if (cb !== checkbox) {
@@ -2426,7 +2655,8 @@ class SearchByMap {
                         }
                         
                         this.updateUrlWithFilters();
-                        this.loadProperties(1);
+                        // Removed: this.loadProperties(1);
+                        console.log('[FILTER DEBUG] Min built size filter - only updated URL, no API call');
                     });
                 });
             }
@@ -2437,7 +2667,7 @@ class SearchByMap {
             if (maxPriceCheckboxes.length > 0) {
                 maxPriceCheckboxes.forEach(checkbox => {
                     checkbox.addEventListener('change', (e) => {
-                        debug('Price to checkbox changed:', checkbox.value);
+                        console.log('[FILTER DEBUG] Max price filter changed:', checkbox.value);
                         
                         // Uncheck other price to checkboxes
                         maxPriceCheckboxes.forEach(cb => {
@@ -2448,7 +2678,7 @@ class SearchByMap {
                         
                         const value = checkbox.value;
                         globalFilters.maxPrice = value === 'any' ? 0 : parseInt(value);
-                        debug('Set maxPrice to:', globalFilters.maxPrice);
+                        console.log('[FILTER DEBUG] Set maxPrice to:', globalFilters.maxPrice);
                         
                         // Update the selected text in the dropdown
                         const selectHeader = checkbox.closest('.custom-select')?.querySelector('.selected-text');
@@ -2458,7 +2688,8 @@ class SearchByMap {
                         }
                         
                         this.updateUrlWithFilters();
-                        this.loadProperties(1);
+                        // Removed: this.loadProperties(1);
+                        console.log('[FILTER DEBUG] Max price filter - only updated URL, no API call');
                     });
                 });
             } else {
@@ -2490,7 +2721,8 @@ class SearchByMap {
                             }
                             
                             this.updateUrlWithFilters();
-                            this.loadProperties(1);
+                            // Removed: this.loadProperties(1);
+                            console.log('[FILTER DEBUG] Alt max price filter - only updated URL, no API call');
                         });
                     });
                 }
@@ -2549,9 +2781,9 @@ class SearchByMap {
                             break;
                     }
                     
-                    // Update URL and reload properties
+                    // Update URL only, don't reload properties
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    console.log('[FILTER DEBUG] Quick filter changed:', filterType, '- only updated URL, no API call');
                 });
             });
 
@@ -2605,7 +2837,7 @@ class SearchByMap {
                     });
                 });
             } else {
-                console.warn('No sort checkboxes found with name="sort"');
+                console.log('[SETUP FILTERS] No sort checkboxes found with name="sort" - this is normal if sort dropdown is not present');
             }
 
             // Reset filters button
@@ -2670,14 +2902,9 @@ class SearchByMap {
                         malagaCheckbox.checked = true;
                     }
 
-                    // Update URL and reload properties
+                    // Update URL only, don't trigger API call
                     this.updateUrlWithFilters();
-                    this.loadProperties(1).finally(() => {
-                        // Hide loader when done
-                        if (window.hideGlobalLoader) {
-                            window.hideGlobalLoader();
-                        }
-                    });
+                    console.log('[SETUP FILTERS DEBUG] Setting up filter controls - only updated URL, no API call');
                 });
             }
         } catch (error) {
@@ -2925,7 +3152,7 @@ class SearchByMap {
         // Update global filters with selected advanced filters
         globalFilters.features = selectedFeatures.join(',');
         this.updateUrlWithFilters();
-        this.loadProperties(1);
+        console.log('[ADVANCED FILTERS DEBUG] Advanced filters changed - only updated URL, no API call');
     }
 
     initializeQuickFilters() {
@@ -2954,9 +3181,9 @@ class SearchByMap {
                     globalFilters.seaview = false;
                     globalFilters.investment = false;
                     
-                    // Update URL and reload properties
+                    // Update URL only, don't trigger API call
                     this.updateUrlWithFilters();
-                    this.loadProperties(1);
+                    console.log('[QUICK FILTERS DEBUG] Clear all filters clicked - only updated URL, no API call');
                 });
             }
             
@@ -3049,7 +3276,7 @@ class SearchByMap {
         return `
             <div class="property-popup">
                 <div class="property-popup-image">
-                    <img src="${property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC'}" alt="${property.title}">
+                    <img src="${property.image || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAABkCAYAAABkW8nwAAADT0lEQVR4Xu3YQU7CQBSG0XGp7H8DrpCNa5eq/02wsjQx4QpC9c17OQmJ0unfb+bo9PV6vV78IUAYFIG1YNWozHvDClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClaFQGF02LAKWsAKVoVAYXTYsApawApWhUBhdNiwClrAClYFwePx+Lher7/fx+PxOJ/Ph+l0Os1F3O/3r7Omy+UyXK/X6/CZsra/XWvZeF6/rP94/qM1/e/7/Ot+wSrgTZhms9nw4+1q7bgnCxez2exrzcVi8XXdcv0E5AlitVp9rpv3W87Pt46X+zn2/MVehnVk0O/WPs5tdGtbXnc4HIbj8TgcDofher3efq3b+Xa7/XrNL2HL9e12O6xWq2GxWAy73W5YLpfDdrud9z3fb7fbzTDn80fn73a7+eVlYO33+3lfz3uez/lfr9f5pbfdbo9sfHjNYR1G9O0Fx+PxDGGCNCFYLpc3GOv1+lwul8NmsxlWq9Xw1xdYp9NpnguWPM+r2+12eP5Tul6v77jSrfn4sF68ElgvBjVfbkKRbnM8Hm8T0m1Sw1mv13fPV/bFVXq+cnVzeZ5X18O+5ytX+m5+7/zFtubLX3uB9SJiy7DNbdKJpvssp/V6vTxDmVCdz+fheUwp44Qzoys/oa7n13KiOU8jXZ2S5/yEK/ub+8n+Jp7Zmwxr7Xcez7vdb8B6AdCEJZPp9Xo9j++5+ix3mzRXnqTZZwYp3S3jl0FJjrtdLWOYIc1+Jqoz7HStPM+wbTabO9Tp9DLeSfdaXveEMVP6dNF0w+xnhnb+Z4vbvvK5+f/5y7hXwfqJVH6Xplvk9yn5QZlhffcFMzaV0clnc9c8Y5ZBzYhm/DK26ULpZrnOrGy9Xs/rmzV1a8v6dL90yQxtnmeks9cM6YxpdrfcXf6tOhPzHGn282x/P3HmtWsAlnEUKMACq0igMNqOBaygBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURocNq6AFrGBVCBRGhw2roAWsYFUIFEaHDaugBaxgVQgURof9AXTSRXwu84FQAAAAAElFTkSuQmCC'}" alt="${property.title}">
                 </div>
                 <div class="property-popup-content">
                     <div class="price">${this.formatPrice(property.price)}</div>
@@ -3113,20 +3340,24 @@ class SearchByMap {
         
         // Add click handler to highlight on map
         card.addEventListener('click', (e) => {
+            console.log('[PROPERTY CLICK] Card clicked for property ID:', property.id);
+            console.log('[PROPERTY CLICK] Click target:', e.target);
+            console.log('[PROPERTY CLICK] Click target classes:', e.target.classList);
+            
             // Don't trigger if clicking on the "View Details" link
             if (e.target.classList.contains('property-link') || 
                 e.target.parentElement.classList.contains('property-link')) {
+                console.log('[PROPERTY CLICK] Click was on property link, ignoring');
                 return;
             }
             
             e.preventDefault();
+            console.log('[PROPERTY CLICK] Calling highlightPropertyCard for ID:', property.id);
             
-            // Remove active class from all cards
-            document.querySelectorAll('.property-card').forEach(c => c.classList.remove('active'));
+            // Highlight this property card
+            this.highlightPropertyCard(property.id);
             
-            // Add active class to this card
-            card.classList.add('active');
-            
+            console.log('[PROPERTY CLICK] Calling showPropertyOnMap for property:', property);
             // Show property on map
             this.showPropertyOnMap(property);
         });
@@ -3137,45 +3368,502 @@ class SearchByMap {
 
     showPropertyOnMap(property) {
         try {
+            console.log('[SHOW PROPERTY] Starting showPropertyOnMap for property ID:', property.id);
+            console.log('[SHOW PROPERTY] Property coordinates:', property.latitude, property.longitude);
+            
+            // Check if map is available
+            if (!this.map) {
+                console.log('[SHOW PROPERTY] Map not ready, storing in window for later');
+                if (!window.pendingPropertyShows) {
+                    window.pendingPropertyShows = [];
+                }
+                window.pendingPropertyShows.push(property);
+                return;
+            }
+            
+            if (!this.markers || this.markers.length === 0) {
+                console.log('[SHOW PROPERTY] Map ready but no markers, storing in window for later');
+                if (!window.pendingPropertyShows) {
+                    window.pendingPropertyShows = [];
+                }
+                window.pendingPropertyShows.push(property);
+                return;
+            }
+            
+            console.log('[SHOW PROPERTY] Current map zoom level:', this.map.getZoom());
+            console.log('[SHOW PROPERTY] Current map center:', this.map.getCenter());
+            
+            // Set property focus flag to prevent automatic reloading
+            this.isPropertyFocused = true;
+            console.log('[SHOW PROPERTY] Set isPropertyFocused to true');
+            
+            // Clear any existing focus timeout
+            if (this.propertyFocusTimeout) {
+                console.log('[SHOW PROPERTY] Clearing existing focus timeout');
+                clearTimeout(this.propertyFocusTimeout);
+            }
+            
+            // Set timeout to reset focus flag after property focus duration
+            this.propertyFocusTimeout = setTimeout(() => {
+                console.log('[SHOW PROPERTY] Focus timeout expired, property loading re-enabled');
+                this.isPropertyFocused = false;
+            }, this.propertyFocusDuration);
+            
+            // Prevent popup from closing during property focus
+            this.preventPopupClose = true;
+            setTimeout(() => {
+                this.preventPopupClose = false;
+            }, 2000); // Prevent closing for 2 seconds
+            
             // Validate coordinates before proceeding
             const lat = parseFloat(property.latitude);
             const lng = parseFloat(property.longitude);
             
             if (isNaN(lat) || isNaN(lng)) {
-                console.error('Invalid coordinates for property:', property);
+                console.error('[SHOW PROPERTY] Invalid coordinates for property:', property);
                 return;
             }
+            
+            console.log('[SHOW PROPERTY] Valid coordinates:', lat, lng);
             
             // Create LatLng object
             const propertyLatLng = L.latLng(lat, lng);
             
-            // Pan map to property location
-            this.map.setView(propertyLatLng, 16);
+            console.log('[SHOW PROPERTY] Panning map to property location');
             
-            // Find marker for this property and open popup
+            // Close any existing popups first
+            if (this.map) {
+                this.map.closePopup();
+                console.log('[SHOW PROPERTY] Closed any existing popups');
+            }
+            
+            // Pan map to property location with smooth animation
+            this.map.setView(propertyLatLng, 16, {
+                animate: true,
+                duration: 1.0
+            });
+            
+            console.log('[SHOW PROPERTY] Looking for marker with property ID:', property.id);
+            console.log('[SHOW PROPERTY] Total markers available:', this.markers.length);
+            
+            // Find marker for this property and highlight it
+            let targetMarker = null;
             for (const marker of this.markers) {
-                if (marker.options.propertyId === property.id) {
-                    // Open popup for this marker
-                    marker.openPopup();
-                    
-                    // Highlight marker
-                    this.markers.forEach(m => {
-                        const markerElement = m.getElement();
-                        if (markerElement) {
-                            markerElement.classList.remove('active');
-                        }
-                    });
-                    
-                    const markerElement = marker.getElement();
-                    if (markerElement) {
-                        markerElement.classList.add('active');
-                    }
-                    
+                console.log('[SHOW PROPERTY] Checking marker property ID:', marker.propertyId, 'vs target:', property.id);
+                if (marker.propertyId === property.id) {
+                    targetMarker = marker;
+                    console.log('[SHOW PROPERTY] Found target marker!');
                     break;
                 }
             }
+            
+            if (targetMarker) {
+                console.log('[SHOW PROPERTY] Target marker found, highlighting...');
+                
+                // Remove active class from all markers
+                this.markers.forEach(marker => {
+                    const markerElement = marker.getElement();
+                    if (markerElement) {
+                        markerElement.classList.remove('marker-active');
+                    }
+                });
+                
+                // Add active class to target marker
+                const markerElement = targetMarker.getElement();
+                if (markerElement) {
+                    markerElement.classList.add('marker-active');
+                    console.log('[SHOW PROPERTY] Added marker-active class to target marker');
+                }
+                
+                // Add a temporary bounce effect to the marker
+                this.addMarkerBounceEffect(targetMarker);
+                console.log('[SHOW PROPERTY] Added bounce effect to marker');
+                
+                // Ensure marker is visible (in case it's in a cluster)
+                if (this.markerCluster) {
+                    console.log('[SHOW PROPERTY] Using marker cluster, zooming to show layer');
+                    this.markerCluster.zoomToShowLayer(targetMarker, () => {
+                        console.log('[SHOW PROPERTY] Marker cluster callback - marker is now visible');
+                        // Callback when marker is visible - use retry mechanism
+                        this.openPropertyPopupWithRetry(targetMarker, property, propertyLatLng);
+                    });
+                } else {
+                    console.log('[SHOW PROPERTY] No marker cluster, opening popup with retry');
+                    // If no clustering, open popup with retry mechanism
+                    this.openPropertyPopupWithRetry(targetMarker, property, propertyLatLng);
+                }
+            } else {
+                console.log('[SHOW PROPERTY] Target marker NOT found for property ID:', property.id);
+                console.log('[SHOW PROPERTY] Available marker IDs:', this.markers.map(m => m.propertyId));
+            }
         } catch (error) {
-            console.error('Error showing property on map:', error);
+            console.error('[SHOW PROPERTY] Error showing property on map:', error);
+        }
+    }
+
+    addMarkerBounceEffect(marker) {
+        const markerElement = marker.getElement();
+        if (markerElement) {
+            // Add bounce animation
+            markerElement.style.animation = 'markerBounce 0.6s ease-in-out';
+            
+            // Remove animation after it completes
+            setTimeout(() => {
+                markerElement.style.animation = '';
+            }, 600);
+        }
+    }
+
+    openPropertyPopupWithRetry(marker, property, latlng, retryCount = 0) {
+        console.log('[OPEN POPUP WITH RETRY] Attempt', retryCount + 1, 'for property:', property.id);
+        
+        // Maximum retry attempts
+        const maxRetries = 3;
+        
+        // Check if marker is ready before attempting to open popup
+        if (!this.isMarkerReady(marker)) {
+            console.log('[OPEN POPUP WITH RETRY] Marker not ready, waiting...');
+            if (retryCount < maxRetries) {
+                setTimeout(() => {
+                    this.openPropertyPopupWithRetry(marker, property, latlng, retryCount + 1);
+                }, 100);
+                return;
+            }
+        }
+        
+        // Try to open popup
+        this.openPropertyPopup(marker, property, latlng);
+        
+        // Check if popup opened successfully after a delay
+        setTimeout(() => {
+            const popup = document.querySelector('.leaflet-popup');
+            if (!popup && retryCount < maxRetries) {
+                console.log('[OPEN POPUP WITH RETRY] Popup not found, retrying...');
+                // Retry with exponential backoff
+                setTimeout(() => {
+                    this.openPropertyPopupWithRetry(marker, property, latlng, retryCount + 1);
+                }, 200 * Math.pow(2, retryCount)); // 200ms, 400ms, 800ms
+            } else if (popup) {
+                console.log('[OPEN POPUP WITH RETRY] Popup opened successfully on attempt', retryCount + 1);
+            } else {
+                console.log('[OPEN POPUP WITH RETRY] Failed to open popup after', maxRetries, 'attempts, using fallback');
+                this.openFallbackPopup(property, latlng);
+            }
+        }, 200);
+    }
+
+    isMarkerReady(marker) {
+        if (!marker) return false;
+        
+        // Check if marker has an element
+        const markerElement = marker.getElement();
+        if (!markerElement) return false;
+        
+        // Check if marker is visible
+        const rect = markerElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return false;
+        
+        // Check if marker is within viewport
+        const mapContainer = this.map.getContainer();
+        const mapRect = mapContainer.getBoundingClientRect();
+        
+        return (
+            rect.left >= mapRect.left &&
+            rect.right <= mapRect.right &&
+            rect.top >= mapRect.top &&
+            rect.bottom <= mapRect.bottom
+        );
+    }
+
+    openPropertyPopup(marker, property, latlng) {
+        console.log('[OPEN POPUP] Starting popup opening for property:', property.id);
+        
+        try {
+            // First, try to open the marker's popup
+            if (marker && marker.getPopup()) {
+                console.log('[OPEN POPUP] Marker has popup, opening it');
+                marker.openPopup();
+                
+                // Check if popup actually opened and stays open
+                setTimeout(() => {
+                    const popup = document.querySelector('.leaflet-popup');
+                    if (popup) {
+                        console.log('[OPEN POPUP] Popup opened successfully via marker');
+                        this.ensurePopupVisibility(popup);
+                        
+                        // Add event listener to prevent popup from closing during property focus
+                        const closeButton = popup.querySelector('.leaflet-popup-close-button');
+                        if (closeButton) {
+                            closeButton.addEventListener('click', (e) => {
+                                if (this.preventPopupClose) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    console.log('[OPEN POPUP] Prevented popup close during property focus');
+                                    return false;
+                                }
+                            });
+                        }
+                        
+                        // Double-check after a bit more time to ensure it stays open
+                        setTimeout(() => {
+                            const popupStillThere = document.querySelector('.leaflet-popup');
+                            if (!popupStillThere) {
+                                console.log('[OPEN POPUP] Popup closed unexpectedly, trying fallback');
+                                this.openFallbackPopup(property, latlng);
+                            } else {
+                                console.log('[OPEN POPUP] Popup is stable and open');
+                            }
+                        }, 500);
+                    } else {
+                        console.log('[OPEN POPUP] Marker popup failed, trying fallback');
+                        this.openFallbackPopup(property, latlng);
+                    }
+                }, 50); // Reduced delay for faster response
+            } else {
+                console.log('[OPEN POPUP] Marker has no popup, creating one');
+                const popupContent = this.createPropertyPopup(property);
+                marker.bindPopup(popupContent, {
+                    offset: L.point(0, -150),
+                    className: 'property-popup',
+                    maxWidth: 300,
+                    minWidth: 200,
+                    autoClose: false
+                }).openPopup();
+                
+                setTimeout(() => {
+                    const popup = document.querySelector('.leaflet-popup');
+                    if (popup) {
+                        console.log('[OPEN POPUP] Created and opened popup successfully');
+                        this.ensurePopupVisibility(popup);
+                    } else {
+                        console.log('[OPEN POPUP] Created popup failed, trying fallback');
+                        this.openFallbackPopup(property, latlng);
+                    }
+                }, 50); // Reduced delay for faster response
+            }
+        } catch (error) {
+            console.error('[OPEN POPUP] Error opening marker popup:', error);
+            this.openFallbackPopup(property, latlng);
+        }
+    }
+
+    openFallbackPopup(property, latlng) {
+        console.log('[FALLBACK POPUP] Opening fallback popup for property:', property.id);
+        try {
+            const popupContent = this.createPropertyPopup(property);
+            const popup = L.popup({
+                offset: L.point(0, -150),
+                className: 'property-popup',
+                maxWidth: 300,
+                minWidth: 200,
+                closeButton: true,
+                autoClose: false
+            })
+            .setLatLng(latlng)
+            .setContent(popupContent)
+            .openOn(this.map);
+            
+            console.log('[FALLBACK POPUP] Fallback popup opened successfully');
+            
+            // Ensure popup is visible
+            setTimeout(() => {
+                const popupElement = document.querySelector('.leaflet-popup');
+                if (popupElement) {
+                    this.ensurePopupVisibility(popupElement);
+                    
+                    // Add event listener to prevent popup from closing during property focus
+                    const closeButton = popupElement.querySelector('.leaflet-popup-close-button');
+                    if (closeButton) {
+                        closeButton.addEventListener('click', (e) => {
+                            if (this.preventPopupClose) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                console.log('[FALLBACK POPUP] Prevented popup close during property focus');
+                                return false;
+                            }
+                        });
+                    }
+                }
+            }, 50);
+        } catch (error) {
+            console.error('[FALLBACK POPUP] Error opening fallback popup:', error);
+        }
+    }
+
+    ensurePopupVisibility(popupElement) {
+        console.log('[ENSURE VISIBILITY] Ensuring popup visibility');
+        
+        // Force popup to be visible
+        popupElement.style.zIndex = '9999';
+        popupElement.style.display = 'block';
+        popupElement.style.visibility = 'visible';
+        popupElement.style.opacity = '1';
+        popupElement.style.pointerEvents = 'auto';
+        
+        // Get popup and map dimensions
+        const popupRect = popupElement.getBoundingClientRect();
+        const mapContainer = this.map.getContainer();
+        const mapRect = mapContainer.getBoundingClientRect();
+        
+        console.log('[ENSURE VISIBILITY] Popup position:', {
+            popupTop: popupRect.top,
+            popupLeft: popupRect.left,
+            mapTop: mapRect.top,
+            mapLeft: mapRect.left,
+            mapWidth: mapRect.width,
+            mapHeight: mapRect.height
+        });
+        
+        // Check if popup is within map bounds
+        const isWithinBounds = (
+            popupRect.left >= mapRect.left &&
+            popupRect.right <= mapRect.right &&
+            popupRect.top >= mapRect.top &&
+            popupRect.bottom <= mapRect.bottom
+        );
+        
+        if (!isWithinBounds) {
+            console.log('[ENSURE VISIBILITY] Popup outside map bounds, repositioning');
+            
+            // Calculate optimal position within map bounds
+            const padding = 20;
+            let newTop = popupRect.top;
+            let newLeft = popupRect.left;
+            
+            // Adjust vertical position
+            if (popupRect.top < mapRect.top) {
+                newTop = mapRect.top + padding;
+            } else if (popupRect.bottom > mapRect.bottom) {
+                newTop = mapRect.bottom - popupRect.height - padding;
+            }
+            
+            // Adjust horizontal position
+            if (popupRect.left < mapRect.left) {
+                newLeft = mapRect.left + padding;
+            } else if (popupRect.right > mapRect.right) {
+                newLeft = mapRect.right - popupRect.width - padding;
+            }
+            
+            // Apply new position relative to map container
+            const relativeTop = Math.max(padding, Math.min(newTop - mapRect.top, mapRect.height - popupRect.height - padding));
+            const relativeLeft = Math.max(padding, Math.min(newLeft - mapRect.left, mapRect.width - popupRect.width - padding));
+            
+            popupElement.style.position = 'absolute';
+            popupElement.style.top = relativeTop + 'px';
+            popupElement.style.left = relativeLeft + 'px';
+            popupElement.style.transform = 'none';
+            popupElement.style.margin = '0';
+            
+            console.log('[ENSURE VISIBILITY] Repositioned popup to:', { relativeTop, relativeLeft });
+        }
+        
+        // Ensure popup is above other elements
+        popupElement.style.zIndex = '9999';
+    }
+
+    processPendingPropertyShows() {
+        // Check window storage first
+        if (window.pendingPropertyShows && window.pendingPropertyShows.length > 0) {
+            console.log('[PENDING SHOWS] Found', window.pendingPropertyShows.length, 'pending shows in window');
+            
+            // Check if map is ready
+            if (!this.map) {
+                console.log('[PENDING SHOWS] Map not ready yet, will retry later');
+                return false;
+            }
+            
+            if (!this.markers || this.markers.length === 0) {
+                console.log('[PENDING SHOWS] Map exists but no markers yet, will retry later');
+                return false;
+            }
+            
+            // Process the most recent one
+            const latestProperty = window.pendingPropertyShows[window.pendingPropertyShows.length - 1];
+            console.log('[PENDING SHOWS] Showing latest property:', latestProperty.id);
+            
+            // Clear window storage
+            window.pendingPropertyShows = [];
+            
+            // Show the property
+            setTimeout(() => {
+                this.showPropertyOnMap(latestProperty);
+            }, 100);
+            
+            return true;
+        } else {
+            console.log('[PENDING SHOWS] No pending property shows to process');
+            return true;
+        }
+    }
+
+
+
+    highlightPropertyCard(propertyId) {
+        console.log('[HIGHLIGHT CARD] Starting highlightPropertyCard for ID:', propertyId);
+        
+        // Remove active class from all property cards
+        const allCards = document.querySelectorAll('.property-card');
+        console.log('[HIGHLIGHT CARD] Found', allCards.length, 'total property cards');
+        
+        allCards.forEach(card => {
+            card.classList.remove('active');
+        });
+        
+        // Add active class to the corresponding property card
+        const targetCard = document.querySelector(`.property-card[data-property-id="${propertyId}"]`);
+            targetCard.classList.add('active');
+            
+            
+            // Find the property-list-container
+            const propertyListContainer = document.querySelector('.property-list-container');
+            if (propertyListContainer) {
+                console.log('[HIGHLIGHT CARD] Found property-list-container, scrolling within it');
+                
+                // First scroll the card into view
+                targetCard.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                    inline: 'nearest'
+                });
+                
+                // Add a small additional scroll to show more space above the card
+                setTimeout(() => {
+                    // Calculate the card's position relative to the container
+                    const containerRect = propertyListContainer.getBoundingClientRect();
+                    const cardRect = targetCard.getBoundingClientRect();
+                    const additionalOffset = 20; // 10px additional space above
+                    
+                    // Calculate how much to scroll within the container
+                    const scrollOffset = cardRect.top - containerRect.top - additionalOffset;
+                    
+                    // Scroll the container
+                    propertyListContainer.scrollTop += scrollOffset;
+                    
+                    console.log('[HIGHLIGHT CARD] Scrolled property-list-container by:', scrollOffset);
+                }, 100);
+        } else {
+            console.log('[HIGHLIGHT CARD] Target card NOT found for ID:', propertyId);
+            console.log('[HIGHLIGHT CARD] Available card IDs:', Array.from(allCards).map(card => card.dataset.propertyId));
+        }
+    }
+
+    clearAllHighlights() {
+        // Remove active class from all property cards
+        document.querySelectorAll('.property-card').forEach(card => {
+            card.classList.remove('active');
+        });
+        
+        // Remove active class from all markers
+        this.markers.forEach(marker => {
+            const markerElement = marker.getElement();
+            if (markerElement) {
+                markerElement.classList.remove('marker-active');
+            }
+        });
+        
+        // Close all popups if map is available
+        if (this.map) {
+            this.map.closePopup();
         }
     }
 
@@ -3352,6 +4040,15 @@ class SearchByMap {
 
     // Handle zoom changes and reload properties if necessary
     handleZoomChange() {
+        console.log('[ZOOM CHANGE DEBUG] handleZoomChange called');
+        console.log('[ZOOM CHANGE DEBUG] this.isPropertyFocused:', this.isPropertyFocused);
+        
+        // Don't reload properties if a property is currently focused
+        if (this.isPropertyFocused) {
+            console.log('[ZOOM CHANGE DEBUG] Property focused, skipping zoom-based property reload');
+            return;
+        }
+        
         const currentZoom = this.map.getZoom();
         const previousLimit = getPropertyLimitForZoom(this.lastZoom);
         const currentLimit = getPropertyLimitForZoom(currentZoom);
@@ -3913,6 +4610,15 @@ class SearchByMap {
 
     // Debounced property loading for zoom changes
     debouncedLoadPropertiesForZoom() {
+        console.log('[ZOOM LOAD DEBUG] debouncedLoadPropertiesForZoom called');
+        console.log('[ZOOM LOAD DEBUG] this.isPropertyFocused:', this.isPropertyFocused);
+        
+        // Don't load properties for zoom if a property is currently focused
+        if (this.isPropertyFocused) {
+            console.log('[ZOOM LOAD DEBUG] Property focused, skipping zoom-based property loading');
+            return;
+        }
+        
         clearTimeout(this.zoomDebounceTimer);
         this.zoomDebounceTimer = setTimeout(() => {
             this.loadProperties(1);
@@ -4040,8 +4746,9 @@ class SearchByMap {
                         selectHeader.textContent = label ? label.textContent : 'Choose price to';
                     }
                     
-                    // Update URL and load properties (use updateFilters to prevent double loading)
-                    this.updateFilters({ maxPrice: globalFilters.maxPrice });
+                    // Update URL only, don't trigger API call
+                    this.updateUrlWithFilters();
+                    console.log('[MAX PRICE DEBUG] Max price changed to:', globalFilters.maxPrice, '- only updated URL, no API call');
                 });
             });
             
@@ -4115,11 +4822,8 @@ class PropertyFilters {
     }
 
     updateFilters(newFilters) {
-        // Show loading indicator
-        if (window.showGlobalLoader) {
-            window.showGlobalLoader();
-        }
-
+        console.log('[PROPERTYFILTERS DEBUG] updateFilters called with:', newFilters);
+        
         // Only update filters that are provided in newFilters
         Object.keys(newFilters).forEach(key => {
             if (newFilters[key] === undefined || newFilters[key] === null) {
@@ -4129,31 +4833,10 @@ class PropertyFilters {
             }
         });
 
-        // Update URL parameters
+        // Update URL parameters only, don't trigger API call
         this.updateUrlWithFilters();
         
-        // Use the SearchByMap instance to load properties
-        if (window.searchByMap) {
-            window.searchByMap.debouncedLoadProperties(1, 'PropertyFilters.updateFilters')
-                .then(() => {
-                    // Hide loading indicator when properties are loaded
-                    if (window.hideGlobalLoader) {
-                        window.hideGlobalLoader();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading properties:', error);
-                    // Hide loading indicator even if there's an error
-                    if (window.hideGlobalLoader) {
-                        window.hideGlobalLoader();
-                    }
-                });
-        } else {
-            console.error('SearchByMap instance not found');
-            if (window.hideGlobalLoader) {
-                window.hideGlobalLoader();
-            }
-        }
+        console.log('[PROPERTYFILTERS DEBUG] Only updated globalFilters and URL, no API call triggered');
     }
 
     loadFiltersFromUrl() {
@@ -4391,12 +5074,13 @@ class PropertyFilters {
                             cb.checked = isChecked;
                         }
                     });
-                    console.log('[CHECKBOX DEBUG] Calling updateFilters with location: Málaga');
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ location: 'Málaga' });
+                    console.log('[CHECKBOX DEBUG] Setting location to Málaga - only updating globalFilters and URL');
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.location = 'Málaga';
+                        window.searchByMap.updateUrlWithFilters();
                     } else {
-                        console.error('[CHECKBOX DEBUG] window.searchByMap.updateFilters not found!');
+                        console.error('[CHECKBOX DEBUG] window.searchByMap not found!');
                     }
                 } else {
                     console.log('[CHECKBOX DEBUG] Specific location checkbox selected:', checkbox.value);
@@ -4410,12 +5094,13 @@ class PropertyFilters {
                             cb.checked = false;
                         }
                     });
-                    console.log('[CHECKBOX DEBUG] Calling updateFilters with location:', checkbox.value);
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ location: checkbox.value });
+                    console.log('[CHECKBOX DEBUG] Setting location to:', checkbox.value, '- only updating globalFilters and URL');
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.location = checkbox.value;
+                        window.searchByMap.updateUrlWithFilters();
                     } else {
-                        console.error('[CHECKBOX DEBUG] window.searchByMap.updateFilters not found!');
+                        console.error('[CHECKBOX DEBUG] window.searchByMap not found!');
                     }
                 }
                 this.updateSelectedText('location');
@@ -4452,9 +5137,11 @@ class PropertyFilters {
                             };
                             return propertyTypeMap[cb.value] || cb.value;
                         });
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ propertyType: selectedTypes });
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.propertyType = selectedTypes;
+                        window.searchByMap.updateUrlWithFilters();
+                        console.log('[FILTER DEBUG] Property type changed to:', selectedTypes, '- only updated globalFilters and URL');
                     }
                 }
                 this.updateSelectedText('property_type');
@@ -4480,12 +5167,12 @@ class PropertyFilters {
                     }
                 }
                 this.updateSelectedText('price');
-                // Call the SearchByMap instance's updateFilters method
-                if (window.searchByMap && window.searchByMap.updateFilters) {
-                    window.searchByMap.updateFilters({
-                        minPrice: parseInt(checkbox.value.split('-')[0]),
-                        maxPrice: parseInt(checkbox.value.split('-')[1])
-                    });
+                // Update global filters only, don't trigger API call
+                if (window.searchByMap) {
+                    globalFilters.minPrice = parseInt(checkbox.value.split('-')[0]);
+                    globalFilters.maxPrice = parseInt(checkbox.value.split('-')[1]);
+                    window.searchByMap.updateUrlWithFilters();
+                    console.log('[FILTER DEBUG] Price changed to:', checkbox.value, '- only updated globalFilters and URL');
                 }
             });
         });
@@ -4501,9 +5188,11 @@ class PropertyFilters {
                             cb.checked = isChecked;
                         }
                     });
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ bedrooms: 0 });
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.bedrooms = 0;
+                        window.searchByMap.updateUrlWithFilters();
+                        console.log('[FILTER DEBUG] Bedrooms changed to: 0 - only updated globalFilters and URL');
                     }
                 } else {
                     const allCheckbox = document.getElementById('bedrooms-all');
@@ -4513,9 +5202,11 @@ class PropertyFilters {
                     const selectedBedrooms = Array.from(bedroomsCheckboxes)
                         .filter(cb => cb.checked && cb.id !== 'bedrooms-all')
                         .map(cb => parseInt(cb.value));
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ bedrooms: selectedBedrooms });
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.bedrooms = selectedBedrooms;
+                        window.searchByMap.updateUrlWithFilters();
+                        console.log('[FILTER DEBUG] Bedrooms changed to:', selectedBedrooms, '- only updated globalFilters and URL');
                     }
                 }
                 this.updateSelectedText('bedrooms');
@@ -4533,9 +5224,11 @@ class PropertyFilters {
                             cb.checked = isChecked;
                         }
                     });
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ bathrooms: [] });
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.bathrooms = [];
+                        window.searchByMap.updateUrlWithFilters();
+                        console.log('[FILTER DEBUG] Bathrooms changed to: [] - only updated globalFilters and URL');
                     }
                 } else {
                     const allCheckbox = document.getElementById('bathrooms-all');
@@ -4545,14 +5238,54 @@ class PropertyFilters {
                     const selectedBathrooms = Array.from(bathroomsCheckboxes)
                         .filter(cb => cb.checked && cb.id !== 'bathrooms-all')
                         .map(cb => parseInt(cb.value));
-                    // Call the SearchByMap instance's updateFilters method
-                    if (window.searchByMap && window.searchByMap.updateFilters) {
-                        window.searchByMap.updateFilters({ bathrooms: selectedBathrooms });
+                    // Update global filters only, don't trigger API call
+                    if (window.searchByMap) {
+                        globalFilters.bathrooms = selectedBathrooms;
+                        window.searchByMap.updateUrlWithFilters();
+                        console.log('[FILTER DEBUG] Bathrooms changed to:', selectedBathrooms, '- only updated globalFilters and URL');
                     }
                 }
                 this.updateSelectedText('bathrooms');
             });
         });
+
+        // Search Properties Button - This is the ONLY place that should trigger API calls
+        const searchButton = document.querySelector('.search-properties-button');
+        if (searchButton) {
+            searchButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log('[SEARCH BUTTON DEBUG] Search Properties button clicked - triggering API call');
+                
+                // Get reference value from input and update global filters
+                const referenceInput = document.getElementById('reference-input');
+                if (referenceInput) {
+                    const referenceValue = referenceInput.value.trim();
+                    if (typeof globalFilters !== 'undefined') {
+                        globalFilters.reference = referenceValue;
+                    }
+                    console.log('[SEARCH BUTTON DEBUG] Reference value:', referenceValue);
+                }
+                
+                // Show loader
+                if (window.showGlobalLoader) {
+                    window.showGlobalLoader();
+                }
+                
+                // Trigger the actual API call with current global filters
+                if (window.searchByMap && window.searchByMap.loadPropertiesWithLoader) {
+                    window.searchByMap.loadPropertiesWithLoader(1);
+                } else if (window.searchByMap && window.searchByMap.loadProperties) {
+                    window.searchByMap.loadProperties(1);
+                } else {
+                    console.error('[SEARCH BUTTON DEBUG] No loadProperties method found!');
+                    if (window.hideGlobalLoader) {
+                        window.hideGlobalLoader();
+                    }
+                }
+            });
+        } else {
+            console.warn('[SEARCH BUTTON DEBUG] Search Properties button not found!');
+        }
     }
 
     updateUrlWithFilters() {
@@ -4651,6 +5384,20 @@ class PropertyFilters {
 // Initialize the map when the DOM is loaded
 document.addEventListener('DOMContentLoaded', async () => {
     try {
+        // Prevent multiple initializations
+        if (window.mapInitializationInProgress) {
+            console.log('[INIT] Initialization already in progress, skipping');
+            return;
+        }
+        
+        if (window.searchByMap && window.searchByMap.initialized) {
+            console.log('[INIT] Map already initialized, skipping');
+            return;
+        }
+        
+        window.mapInitializationInProgress = true;
+        console.log('[INIT] Starting map initialization...');
+        
         // On first load, if no PMin in URL, add it
         const urlParams = new URLSearchParams(window.location.search);
         if (!urlParams.has('PMin')) {
@@ -4658,8 +5405,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const newUrl = `${window.location.pathname}?${urlParams.toString()}`;
             window.history.replaceState({}, '', newUrl);
         }
+        
         // Initialize only if not already initialized
         if (!window.searchByMap) {
+            console.log('[INIT] Creating new SearchByMap instance');
             window.searchByMap = new SearchByMap();
             // Initialize SearchByMap first
             await window.searchByMap.initialize();
@@ -4667,8 +5416,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             const propertyFilters = new PropertyFilters();
             propertyFilters.init();
         }
+        
+        console.log('[INIT] Map initialization completed successfully');
     } catch (error) {
-        console.error('Error initializing map:', error);
+        console.error('[INIT] Error initializing map:', error);
+    } finally {
+        window.mapInitializationInProgress = false;
     }
 });
 
@@ -4987,19 +5740,17 @@ window.selectLocationFromMap = function(event, locationName) {
             const coords = cityCoordinates[locationName];
             if (coords && window.searchByMap.map) {
                 window.searchByMap.map.setView([coords.lat, coords.lng], 14);
-                console.log('[IMAGE MAP] Map centered on:', locationName, coords);
             }
             
-            // Update filters and reload properties
-            if (typeof window.searchByMap.updateFilters === 'function') {
-                window.searchByMap.updateFilters({ location: locationName });
-                console.log('[IMAGE MAP] Filters updated and properties reloaded');
+            // Update filters only, don't trigger API call
+            if (typeof window.searchByMap.updateUrlWithFilters === 'function') {
+                window.searchByMap.updateUrlWithFilters();
             }
+            console.log('[IMAGE MAP DEBUG] Location changed to:', locationName, '- only updated URL, no API call');
             
             // Update URL to reflect the change
             if (typeof window.searchByMap.updateUrlWithFilters === 'function') {
                 window.searchByMap.updateUrlWithFilters();
-                console.log('[IMAGE MAP] URL updated');
             }
             
             // Update the selected text display

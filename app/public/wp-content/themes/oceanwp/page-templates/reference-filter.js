@@ -30,10 +30,8 @@ function setupReferenceFilter() {
             // Update URL parameters
             updateUrlWithReference(value);
             
-            // Trigger search if SearchByMap is available
-            if (window.searchByMap && window.searchByMap.loadProperties) {
-                window.searchByMap.loadProperties(1);
-            } 
+            // Removed: window.searchByMap.loadProperties(1);
+            console.log('[REFERENCE DEBUG] Reference input changed:', value, '- only updated URL, no API call');
         }, 500)); // Debounce for 500ms to avoid too many API calls
 
         // Add keypress event listener for Enter key
@@ -50,47 +48,14 @@ function setupReferenceFilter() {
                 // Update URL parameters
                 updateUrlWithReference(value);
                 
-                // Trigger search
-                if (window.searchByMap && window.searchByMap.loadProperties) {
-                    window.searchByMap.loadProperties(1);
-                } else {
-                }
+                // Removed: window.searchByMap.loadProperties(1);
+                console.log('[REFERENCE DEBUG] Enter key pressed:', value, '- only updated URL, no API call');
             }
         });
     }
 
-    // Search Properties Button
-    const searchButton = document.querySelector('.search-properties-button');
-    if (searchButton) {
-        
-        searchButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Get reference value from input
-            const referenceInput = document.getElementById('reference-input');
-            if (referenceInput) {
-                const referenceValue = referenceInput.value.trim();
-                
-                // Update global filters
-                if (typeof globalFilters !== 'undefined') {
-                    globalFilters.reference = referenceValue;
-                }
-                
-                // Update URL parameters
-                updateUrlWithReference(referenceValue);
-                
-                // Trigger search
-                if (window.searchByMap && window.searchByMap.loadProperties) {
-                    window.searchByMap.loadProperties(1);
-                } 
-            } else {
-                // Just trigger a property reload with current filters
-                if (window.searchByMap && window.searchByMap.loadProperties) {
-                    window.searchByMap.loadProperties(1);
-                }
-            }
-        });
-    }
+    // Search Properties Button - Handled by main JavaScript file
+    // Removed duplicate event listener to avoid conflicts
     
     // Monitor properties loading
     monitorPropertiesLoading();
@@ -98,7 +63,6 @@ function setupReferenceFilter() {
 
 // Function to update URL with reference parameter
 function updateUrlWithReference(referenceValue) {
-    console.log('🔗 Updating URL with reference:', referenceValue);
     
     const url = new URL(window.location);
     const urlParams = url.searchParams;
@@ -193,10 +157,10 @@ window.fetch = function(...args) {
             response.clone().json().then(data => {
                 // Only process if data exists and is valid
                 if (data && (Array.isArray(data) || data.properties)) {
-                    console.log('🌐 MAIN API Response received');
+                    // API response received
                 }
             }).catch(error => {
-                console.log('⚠️ Main API response parsing skipped (not JSON)');
+                // API response parsing skipped (not JSON)
             });
         }
         
@@ -204,10 +168,10 @@ window.fetch = function(...args) {
         if (url && url.includes('enhanced-properties')) {
             response.clone().json().then(data => {
                 if (data && (Array.isArray(data) || data.properties)) {
-                    console.log('📋 Enhanced API Response received');
+                    // Enhanced API Response received
                 }
             }).catch(error => {
-                console.log('⚠️ Enhanced API response parsing skipped (not JSON)');
+                // Enhanced API response parsing skipped (not JSON)
             });
         }
         
@@ -215,14 +179,14 @@ window.fetch = function(...args) {
         if (url && url.includes('unified-properties')) {
             response.clone().json().then(data => {
                 if (Array.isArray(data) && data.length > 0) {
-                    console.log('🔗 Unified API Response received');
+                    // Unified API Response received
                     // Show breakdown by source
                     const apiProperties = data.filter(p => p.source === 'api' || !p.source);
                     const manualProperties = data.filter(p => p.source === 'manual');
-                    console.log(`📊 API: ${apiProperties.length}, Manual: ${manualProperties.length}`);
+                    // API: ${apiProperties.length}, Manual: ${manualProperties.length}
                 }
             }).catch(error => {
-                console.log('⚠️ Unified API response parsing skipped (not JSON)');
+                // Unified API response parsing skipped (not JSON)
             });
         }
         

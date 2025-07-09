@@ -1531,6 +1531,9 @@ add_action('rest_api_init', function () {
 	// Get the limit parameter for zoom-based limiting
 	$propertyLimit = $request->get_param('limit');
 	$propertyLimit = (!empty($propertyLimit) && $propertyLimit > 0) ? intval($propertyLimit) : null;
+	
+	// Debug logging
+	error_log("Property API Request - Limit: " . ($propertyLimit ?? 'null') . ", URL: " . $requestUrl);
 
 	$urlToCache = substr($requestUrl, -150);
 	$cache_key = 'resales_properties_cache_' . sanitize_title($urlToCache);
@@ -1567,18 +1570,24 @@ add_action('rest_api_init', function () {
 
     $listData = json_decode($listResponse, true);
 	
-	//pagination - skip additional pages if using zoom-based limiting
+	//pagination - fetch additional pages if needed to reach the requested limit
 	$totalProperties = (int) ($listData['QueryInfo']['PropertyCount'] ?? 0);
     $currentPageSize = count($listData['Property'] ?? []);
     $totalPages = ceil($totalProperties / $currentPageSize);
 
-	// Only fetch additional pages if using default size (40) or if we have no limit set
-	// When zoom limiting is active (small page size), we don't need additional pages
-	$shouldPaginate = $totalPages > 1 && (!$propertyLimit || $propertyLimit >= 40);
+	// Fetch additional pages if:
+	// 1. There are more pages available AND
+	// 2. Either no limit is set (get all properties) OR we haven't reached the requested limit yet
+	$shouldPaginate = $totalPages > 1 && (!$propertyLimit || count($listData['Property'] ?? []) < $propertyLimit);
 	
 	if($shouldPaginate){
 		$previousQueryId = ($listData['QueryInfo']['QueryId']);
 		for ($page = 2; $page <= $totalPages; $page++) {
+			// Stop fetching if we've reached the requested limit
+			if ($propertyLimit && count($listData['Property'] ?? []) >= $propertyLimit) {
+				break;
+			}
+			
 			$pageUrl = $requestUrl . "&P_QueryId=" . $previousQueryId . "&p_PageNo=" . $page;
 	
 			$pageResponse = fetch_curl_json($pageUrl);
@@ -1589,6 +1598,11 @@ add_action('rest_api_init', function () {
 				$listData['Property'] = array_merge($listData['Property'], $pageData['Property']);
 			}
 		}
+	}
+
+	// Apply final limit check to ensure we don't exceed the requested limit
+	if ($propertyLimit && isset($listData['Property']) && count($listData['Property']) > $propertyLimit) {
+		$listData['Property'] = array_slice($listData['Property'], 0, $propertyLimit);
 	}
 
     if (isset($listData['Property']) && is_array($listData['Property'])) {
@@ -1656,6 +1670,9 @@ add_action('rest_api_init', function () {
 
 	set_transient($cache_key, $result, DAY_IN_SECONDS);
 
+	// Debug logging
+	error_log("Property API Response - Requested limit: " . ($propertyLimit ?? 'null') . ", Actual returned: " . count($result));
+
     return $result;
 }
 
@@ -1704,6 +1721,9 @@ function build_resales_url($request) {
     // Use zoom-based limit for P_PageSize parameter
     $limit = $request->get_param('limit');
     $pageSize = (!empty($limit) && $limit > 0) ? intval($limit) : 40;
+    
+    // Debug logging
+    error_log("Building URL - Requested limit: " . ($limit ?? 'null') . ", Page size: " . $pageSize);
 
     $baseUrl = "https://webapi.resales-online.com/V6/SearchProperties"
         . "?p_agency_filterid=5"
@@ -2266,3 +2286,78 @@ function oceanwp_get_unified_properties($request)
 		)
 	);
 }
+
+/**
+ * AJAX handler for property contact form
+ */
+function handle_property_contact_form() {
+    // Verify nonce
+    if (!wp_verify_nonce($_POST['nonce'], 'property_contact_nonce')) {
+        wp_die(json_encode(['success' => false, 'data' => 'Security check failed']));
+    }
+    
+    // Get form data
+    $property_id = intval($_POST['property_id']);
+    $property_reference = sanitize_text_field($_POST['property_reference']);
+    $property_title = sanitize_text_field($_POST['property_title']);
+    $first_name = sanitize_text_field($_POST['first_name']);
+    $last_name = sanitize_text_field($_POST['last_name']);
+    $email = sanitize_email($_POST['email']);
+    $phone = sanitize_text_field($_POST['phone']);
+    $message = sanitize_textarea_field($_POST['message']);
+    
+    // Validate required fields
+    if (empty($first_name) || empty($last_name) || empty($email)) {
+        wp_die(json_encode(['success' => false, 'data' => 'Please fill in all required fields']));
+    }
+    
+    // Validate email
+    if (!is_email($email)) {
+        wp_die(json_encode(['success' => false, 'data' => 'Please enter a valid email address']));
+    }
+    
+    // Prepare email content
+    $subject = 'Property Enquiry: ' . $property_reference;
+    $email_content = "
+    New property enquiry received:
+    
+    Property: {$property_title} ({$property_reference})
+    Name: {$first_name} {$last_name}
+    Email: {$email}
+    Phone: {$phone}
+    Message: {$message}
+    
+    ---
+    This enquiry was sent from the property details page.
+    ";
+    
+    // Send email
+    $admin_email = get_option('admin_email', 'info@solvistaproperty.com');
+    $headers = array('Content-Type: text/plain; charset=UTF-8');
+    
+    $sent = wp_mail($admin_email, $subject, $email_content, $headers);
+    
+    if ($sent) {
+        // Store enquiry in database (optional)
+        $enquiry_data = array(
+            'property_id' => $property_id,
+            'property_reference' => $property_reference,
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'email' => $email,
+            'phone' => $phone,
+            'message' => $message,
+            'date' => current_time('mysql')
+        );
+        
+        // You can store this in a custom table or as post meta
+        update_post_meta($property_id, '_enquiry_' . time(), $enquiry_data);
+        
+        wp_die(json_encode(['success' => true, 'data' => 'Message sent successfully!']));
+    } else {
+        wp_die(json_encode(['success' => false, 'data' => 'Failed to send message. Please try again.']));
+    }
+}
+
+add_action('wp_ajax_property_contact_form', 'handle_property_contact_form');
+add_action('wp_ajax_nopriv_property_contact_form', 'handle_property_contact_form');
