@@ -3451,7 +3451,7 @@ textarea {
     height: auto !important;
   }
 }
-.clear-all-filters {
+.advanced-filters-container .filter-buttons-col .clear-all-filters {
   background: #fff;
   color: #EA682F;
   border: 1px solid #ddd;

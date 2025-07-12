@@ -482,20 +482,18 @@ get_header();
         /* Quick filters section */
         .quick-filters-section {
             margin-bottom: 40px;
-            margin-left: 31px;
         }
 
         .quick-filters-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 25px;
             align-items: center;
         }
 
         .quick-filter-button {
             display: inline-flex;
             align-items: center;
-            padding: 12px 16px;
             background: #EA682F;
             border: 2px solid transparent;
             border-radius: 2px;
@@ -613,7 +611,6 @@ get_header();
             }
 
             .quick-filter-button {
-                padding: 10px 14px;
                 margin-right: 8px;
                 min-height: 44px;
                 font-size: 12px;
@@ -643,7 +640,6 @@ get_header();
 
             .quick-filter-button {
                 font-size: 16px;
-                padding: 16px 20px;
                 margin-right: 0;
                 margin-bottom: 8px;
                 min-height: 48px;
@@ -699,7 +695,6 @@ get_header();
             }
 
             .quick-filter-button {
-                padding: 18px 16px;
                 min-height: 52px;
                 font-size: 15px;
             }
@@ -1224,7 +1219,7 @@ get_header();
             display: block !important;
             max-width: 1300px;
             margin: 0 auto 20px;
-            padding: 15px 20px;
+            padding: 15px 0;
             z-index: 60;
             position: relative;
         }
@@ -1260,7 +1255,7 @@ get_header();
         .site-content .filters-section.show {
             max-width: 1300px !important;
             margin: 0 auto 20px !important;
-            padding: 15px 20px !important;
+            padding: 15px 0 !important;
         }
 
         /* Quick search text specific margin when shown */
@@ -1498,15 +1493,17 @@ get_header();
         }
 
         .custom-marker.marker-active {
-            z-index: 1001;
-            transform: scale(1.2);
-            filter: drop-shadow(0 0 8px rgba(234, 104, 47, 0.8));
+            z-index: 1001 !important;
+            transform: scale(1.3) !important;
+            filter: drop-shadow(0 0 12px rgba(234, 104, 47, 1)) !important;
+            position: relative !important;
         }
 
         .custom-marker.marker-active .price-marker {
             background-color: #ea682f !important;
             color: white !important;
-            box-shadow: 0 0 12px rgba(234, 104, 47, 0.6);
+            box-shadow: 0 0 15px rgba(234, 104, 47, 0.8) !important;
+            font-weight: bold !important;
         }
 
         /* Bounce animation for markers */
@@ -2082,7 +2079,10 @@ get_header();
                 'Sotogrande Playa': { lat: 36.2750, lng: -5.2800 }
             };
 
-            // Function to center map on selected location
+            // DISABLED: Function to center map on selected location
+            // This function was causing unwanted map centering when clicking on locations
+            // Map centering should only happen when "Search Properties" button is clicked
+            /*
             function centerMapOnLocation(locationName) {
                 if (!locationName || locationName === 'all') return;
 
@@ -2091,11 +2091,9 @@ get_header();
                     // Wait for map to be available
                     const checkMapInterval = setInterval(() => {
                         if (window.searchByMap && window.searchByMap.map) {
-                            console.log(`Centering map on ${locationName}:`, coords);
                             window.searchByMap.map.setView([coords.lat, coords.lng], 14);
                             clearInterval(checkMapInterval);
                         } else if (window.enhancedPropertySearch && window.enhancedPropertySearch.map) {
-                            console.log(`Centering map on ${locationName}:`, coords);
                             window.enhancedPropertySearch.map.setView([coords.lat, coords.lng], 14);
                             clearInterval(checkMapInterval);
                         }
@@ -2108,7 +2106,8 @@ get_header();
                 }
             }
 
-            // Listen for location checkbox changes
+            // DISABLED: Listen for location checkbox changes
+            // This was causing automatic map centering - now handled by Search Properties button
             function attachLocationListeners() {
                 const locationCheckboxes = document.querySelectorAll('input[name="location"]');
 
@@ -2117,33 +2116,41 @@ get_header();
                         if (this.checked && this.value !== 'all') {
                             // Get the selected location value
                             const selectedLocation = this.value;
-                            console.log('Location filter changed to:', selectedLocation);
 
-                            // Center map on the selected location
-                            centerMapOnLocation(selectedLocation);
+                            // DISABLED: Center map on the selected location
+                            // centerMapOnLocation(selectedLocation);
+                            console.log('Location selected:', selectedLocation, '- waiting for Search Properties button');
                         }
                     });
                 });
             }
 
-            // Attach listeners initially
-            attachLocationListeners();
+            // DISABLED: Attach listeners initially
+            // attachLocationListeners();
 
-            // Also listen for when filters are shown (in case checkboxes are dynamically created)
+            // DISABLED: Also listen for when filters are shown
+            // This was causing unwanted map centering
             const filtersSection = document.querySelector('.filters-section');
             if (filtersSection) {
                 const observer = new MutationObserver(() => {
-                    attachLocationListeners();
+                    // DISABLED: attachLocationListeners();
+                    console.log('Filter section updated - but not attaching auto-centering listeners');
                 });
                 observer.observe(filtersSection, { childList: true, subtree: true });
             }
 
-            // Listen for custom filter change events (if your filter system uses them)
+            // DISABLED: Listen for custom filter change events
+            // This was causing unwanted map centering
             document.addEventListener('locationFilterChanged', function (event) {
                 if (event.detail && event.detail.location) {
-                    centerMapOnLocation(event.detail.location);
+                    // DISABLED: centerMapOnLocation(event.detail.location);
+                    console.log('Location filter changed to:', event.detail.location, '- waiting for Search Properties button');
                 }
             });
+            */
+            
+            // NEW: Only log location changes, don't center map
+            console.log('Map centering on location selection has been disabled - use Search Properties button instead');
         });
     </script>
 
@@ -2176,8 +2183,9 @@ get_header();
                 <div class="map-search-quick-text">
                     <div class="map">
                         <!-- Link do otwarcia lightboxa -->
-                        <div style="display: flex; justify-content: flex-end;">
-                            <a href="#" id="open-map-lightbox" style="
+                       <!-- Link do otwarcia lightboxa -->
+<div style="display: flex; justify-content: flex-end;">
+  <a href="#" id="open-map-lightbox" style="
     font-family: 'Onest', sans-serif;
     font-size: 14px;
     font-weight: 500;
@@ -2187,194 +2195,173 @@ get_header();
     line-height: 1.6em;
     letter-spacing: 3px;
     color: #4C4B42;
+    padding: 2px 6px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     transition: color 0.3s ease;
   ">
-                                Search by Map
-                                <i class="fas fa-map-marker-alt map-icon"></i>
-                            </a>
-                        </div>
+    Search by Map
+    <i class="fas fa-map-marker-alt map-icon"></i>
+  </a>
+</div>
 
-                        <style>
-                            .map-icon {
-                                color: #EA682F;
-                                font-size: 18px;
-                                transition: color 0.3s ease;
-                            }
+<style>
+  .map-icon {
+    color: #EA682F;
+    font-size: 18px;
+    transition: color 0.3s ease;
+  }
+  #open-map-lightbox {
+    border: 2px solid #EA682F;
+    border-radius: 2px;
+  }
+  #open-map-lightbox:hover {
+    color: #2E2118;
+    border-color: #4C4B42;
+  }
 
-                            #open-map-lightbox:hover {
-                                color: #2E2118;
-                            }
-
-                            #open-map-lightbox:hover .map-icon {
-                                color: #2E2118;
-                            }
-                        </style>
+  #open-map-lightbox:hover .map-icon {
+    color: #2E2118;
+  }
+</style>
 
 
-                        <!-- Lightbox -->
-                        <div id="map-lightbox"
-                            style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
-                            <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
+<!-- Lightbox -->
+<div id="map-lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
+  <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
 
-                            <style>
-                                .image-wrapper {
-                                    position: relative;
-                                    display: block;
-                                    width: 100%;
-                                    max-width: 1300px;
-                                }
+  <style>
+    .image-wrapper {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 1300px;
+    }
 
-                                .main-image {
-                                    display: block;
-                                    width: 100%;
-                                    height: auto;
-                                    z-index: 1;
-                                    position: relative;
-                                }
+    .main-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      z-index: 1;
+      position: relative;
+    }
 
-                                .overlay {
-                                    position: absolute;
-                                    top: 0;
-                                    left: 0;
-                                    width: 100%;
-                                    height: 100%;
-                                    background-size: cover;
-                                    background-position: center;
-                                    opacity: 0;
-                                    transition: opacity 0.3s ease-in-out;
-                                    z-index: 10;
-                                    pointer-events: none;
-                                }
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+      z-index: 10;
+      pointer-events: none;
+    }
 
-                                area {
-                                    pointer-events: auto;
-                                    cursor: pointer;
-                                }
+    area {
+      pointer-events: auto;
+      cursor: pointer;
+    }
 
-                                #close-map-lightbox {
-                                    position: absolute;
-                                    top: 20px;
-                                    right: 20px;
-                                    width: 40px;
-                                    height: 40px;
-                                    background-color: #EA682F;
-                                    border: none;
-                                    border-radius: 50%;
-                                    cursor: pointer;
-                                    display: flex;
-                                    align-items: center;
-                                    justify-content: center;
-                                    padding: 0;
-                                    z-index: 10000;
-                                    transition: background-color 0.3s ease, color 0.3s ease;
-                                }
+    #close-map-lightbox {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      background-color: #EA682F;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 10000;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
 
-                                #close-map-lightbox span {
-                                    color: white;
-                                    font-size: 28px;
-                                    font-weight: normal;
-                                    line-height: 1;
-                                    display: block;
-                                }
+    #close-map-lightbox span {
+      color: white;
+      font-size: 28px;
+      font-weight: normal;
+      line-height: 1;
+      display: block;
+    }
 
-                                #close-map-lightbox:hover {
-                                    background-color: white;
-                                }
+    #close-map-lightbox:hover {
+      background-color: white;
+    }
 
-                                #close-map-lightbox:hover span {
-                                    color: #4C4B42;
-                                }
-                            </style>
+    #close-map-lightbox:hover span {
+      color: #4C4B42;
+    }
+  </style>
 
-                            <div class="image-wrapper">
-                                <img id="mapa-img" class="main-image"
-                                    src="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa_1.jpg"
-                                    usemap="#mapa-interaktywna" alt="Mapa">
-                                <div id="overlay" class="overlay"></div>
-                            </div>
+  <div class="image-wrapper">
+    <img id="mapa-img" class="main-image" src="/wp-content/uploads/2025/07/mapa_7.jpg" usemap="#mapa-interaktywna" alt="Mapa">
+    <div id="overlay" class="overlay"></div>
+  </div>
 
-                            <map name="mapa-interaktywna">
-                                <area shape="poly"
-                                    coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315"
-                                    onmouseover="showOverlay('soto')" onmouseout="hideOverlay()"
-                                    href="/search-by-map/?Location=Sotogrande%2CSotogrande+Alto%2CSotogrande+Costa%2CSotogrande+Marina%2CSotogrande+Puerto&PMin=250000">
-                                <area shape="poly"
-                                    coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249"
-                                    onmouseover="showOverlay('casares')" onmouseout="hideOverlay()"
-                                    href="/manilva-casares/">
-                                <area shape="poly"
-                                    coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181"
-                                    onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/estepona/">
-                                <area shape="poly"
-                                    coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123"
-                                    onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()"
-                                    href="/benahavis/">
-                                <area shape="poly"
-                                    coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170"
-                                    onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/marbella/">
-                                <area shape="poly"
-                                    coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262"
-                                    onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/mijas/">
-                                <area shape="poly"
-                                    coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248"
-                                    onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()"
-                                    href="/fuengirola/">
-                                <area shape="poly"
-                                    coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231"
-                                    onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()"
-                                    href="/benalmadena/">
-                                <area shape="poly"
-                                    coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231"
-                                    onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()"
-                                    href="/torremolinos/">
-                            </map>
-                        </div>
+  <map name="mapa-interaktywna">
+    <area shape="poly" coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315" onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Sotogrande&PMin=250000">
+    <area shape="poly" coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249" onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Casares">
+    <area shape="poly" coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181" onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Estepona&PMin=250000">
+    <area shape="poly" coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123" onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Benahavis">
+    <area shape="poly" coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170" onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Marbella&PMin=250000">
+    <area shape="poly" coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262" onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Mijas&PMin=250000">
+    <area shape="poly" coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248" onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Fuengirola">
+    <area shape="poly" coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231" onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Benalmadena&PMin=250000">
+    <area shape="poly" coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231" onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Torremolinos&PMin=250000">
+  </map>
+</div>
 
-                        <!-- Skrypty -->
-                        <script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
+<!-- Skrypty -->
+<script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+  const lightbox = document.getElementById('map-lightbox');
+  const wrapper = document.querySelector('.image-wrapper');
 
-                        <script>
-                            const lightbox = document.getElementById('map-lightbox');
-                            const wrapper = document.querySelector('.image-wrapper');
+  document.getElementById('open-map-lightbox').addEventListener('click', function(e) {
+    e.preventDefault();
+    lightbox.style.display = 'flex';
+  });
 
-                            document.getElementById('open-map-lightbox').addEventListener('click', function (e) {
-                                e.preventDefault();
-                                lightbox.style.display = 'flex';
-                            });
+  document.getElementById('close-map-lightbox').addEventListener('click', function() {
+    lightbox.style.display = 'none';
+    hideOverlay();
+  });
 
-                            document.getElementById('close-map-lightbox').addEventListener('click', function () {
-                                lightbox.style.display = 'none';
-                                hideOverlay();
-                            });
+  lightbox.addEventListener('click', function(e) {
+    if (!wrapper.contains(e.target)) {
+      lightbox.style.display = 'none';
+      hideOverlay();
+    }
+  });
 
-                            lightbox.addEventListener('click', function (e) {
-                                if (!wrapper.contains(e.target)) {
-                                    lightbox.style.display = 'none';
-                                    hideOverlay();
-                                }
-                            });
+  window.addEventListener('load', () => {
+    const mapaImg = document.getElementById('mapa-img');
+    if (typeof imageMapResize === 'function' && mapaImg) {
+      imageMapResize.call(mapaImg);
+    }
+  });
 
-                            window.addEventListener('load', () => {
-                                const mapaImg = document.getElementById('mapa-img');
-                                if (typeof imageMapResize === 'function' && mapaImg) {
-                                    imageMapResize.call(mapaImg);
-                                }
-                            });
+  function showOverlay(region) {
+    const overlay = document.getElementById('overlay');
+    overlay.style.backgroundImage = `url('https://solvistaproperty.com/wp-content/uploads/2025/07/mapa-${region}_7.jpg')`;
+    overlay.style.opacity = '1';
+  }
 
-                            function showOverlay(region) {
-                                const overlay = document.getElementById('overlay');
-                                overlay.style.backgroundImage = `url('https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-${region}_1.jpg')`;
-                                overlay.style.opacity = '1';
-                            }
+  function hideOverlay() {
+    const overlay = document.getElementById('overlay');
+    overlay.style.opacity = '0';
+  }
+</script>
 
-                            function hideOverlay() {
-                                const overlay = document.getElementById('overlay');
-                                overlay.style.opacity = '0';
-                            }
-                        </script>
 
                     </div>
 
@@ -3732,17 +3719,14 @@ get_header();
 
         // Initialize property search system
         document.addEventListener('DOMContentLoaded', function () {
-            console.log('Initializing Property Search System...');
 
             // Check if already initialized and has a map
             if (window.searchByMap && window.searchByMap.map) {
-                console.log('Property Search already has a map, skipping...');
                 return;
             }
 
             // Check if we've already tried to initialize and it failed
             if (window.propertySearchInitialized && (!window.searchByMap || !window.searchByMap.map)) {
-                console.log('Property Search initialization already attempted and failed, skipping...');
                 return;
             }
 
@@ -3760,7 +3744,6 @@ get_header();
             // Initialize the system
             window.searchByMap.initialize();
 
-            console.log('Property Search initialized successfully!');
         });
     </script>
 

@@ -358,7 +358,7 @@ body {
 }
 .property-template-default div .ekit-template-content-header>div {
     background-color: black !important;
-    padding-bottom: 80px;
+    padding-bottom: 160px;
 }
 /* Responsive Design */
 @media (max-width: 1024px) {

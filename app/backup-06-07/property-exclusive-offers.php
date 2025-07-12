@@ -44,27 +44,147 @@ get_header();
                 </div>
                 <!-- Link do otwarcia lightboxa -->
                 <div class="map-search-container">
-                  <a href="#" id="open-map-lightbox" style="
-                    font-family: 'Onest', sans-serif;
-            font-size: 14px;
-            font-weight: 500;
-            text-transform: uppercase;
-                    font-style: normal;
-            text-decoration: none;
-                    line-height: 1.6em;
-            letter-spacing: 3px;
-                    color: #4C4B42;
-                    padding: 2px 6px;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 8px;
-                    transition: color 0.3s ease;
-                    border: 2px solid #EA682F;
-            border-radius: 2px;
-                  ">
-                    Search by Map
-                    <i class="fas fa-map-marker-alt map-icon" style="color: #EA682F; font-size: 18px; transition: color 0.3s ease;"></i>
-                  </a>
+                <!-- Link do otwarcia lightboxa -->
+<div style="display: flex; justify-content: flex-end;">
+  <a href="#" id="open-map-lightbox" style="
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-style: normal;
+    text-decoration: none;
+    line-height: 1.6em;
+    letter-spacing: 3px;
+    color: #4C4B42;
+    padding: 2px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s ease;
+  ">
+    Search by Map
+    <i class="fas fa-map-marker-alt map-icon"></i>
+  </a>
+</div>
+
+<style>
+  .map-icon {
+    color: #EA682F;
+    font-size: 18px;
+    transition: color 0.3s ease;
+  }
+  #open-map-lightbox {
+    border: 2px solid #EA682F;
+    border-radius: 2px;
+  }
+  #open-map-lightbox:hover {
+    color: #2E2118;
+    border-color: #4C4B42;
+  }
+
+  #open-map-lightbox:hover .map-icon {
+    color: #2E2118;
+  }
+</style>
+
+
+<!-- Lightbox -->
+<div id="map-lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
+  <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
+
+  <style>
+    .image-wrapper {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 1300px;
+    }
+
+    .main-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      z-index: 1;
+      position: relative;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    area {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #close-map-lightbox {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      background-color: #EA682F;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 10000;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    #close-map-lightbox span {
+      color: white;
+      font-size: 28px;
+      font-weight: normal;
+      line-height: 1;
+      display: block;
+    }
+
+    #close-map-lightbox:hover {
+      background-color: white;
+    }
+
+    #close-map-lightbox:hover span {
+      color: #4C4B42;
+    }
+  </style>
+
+  <div class="image-wrapper">
+    <img id="mapa-img" class="main-image" src="/wp-content/uploads/2025/07/mapa_7.jpg" usemap="#mapa-interaktywna" alt="Mapa">
+    <div id="overlay" class="overlay"></div>
+  </div>
+
+  <map name="mapa-interaktywna">
+    <area shape="poly" coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315" onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Sotogrande&PMin=250000">
+    <area shape="poly" coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249" onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Casares">
+    <area shape="poly" coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181" onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Estepona&PMin=250000">
+    <area shape="poly" coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123" onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Benahavis">
+    <area shape="poly" coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170" onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Marbella&PMin=250000">
+    <area shape="poly" coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262" onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Mijas&PMin=250000">
+    <area shape="poly" coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248" onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()" href="/search-by-map/?PMin=250000&Location=Fuengirola">
+    <area shape="poly" coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231" onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Benalmadena&PMin=250000">
+    <area shape="poly" coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231" onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Torremolinos&PMin=250000">
+  </map>
+</div>
+
+<!-- Skrypty -->
+<script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+
                 </div>
             </div>
             <div class="quick-filters-content" id="quick-filters-content">
@@ -105,122 +225,6 @@ get_header();
         </section>
     </div>
 </main>
-
-<!-- Lightbox -->
-<div id="map-lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center;">
-  <button id="close-map-lightbox" aria-label="Zamknij mapę"><span>&times;</span></button>
-
-  <style>
-    .image-wrapper {
-            position: relative;
-            display: block;
-            width: 100%;
-      max-width: 1300px;
-    }
-
-    .main-image {
-            display: block;
-            width: 100%;
-      height: auto;
-      z-index: 1;
-            position: relative;
-        }
-
-    .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-      background-size: cover;
-      background-position: center;
-            opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    area {
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    #close-map-lightbox {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-            width: 40px;
-            height: 40px;
-      background-color: #EA682F;
-            border: none;
-      border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-      padding: 0;
-      z-index: 10000;
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
-
-    #close-map-lightbox span {
-      color: white;
-      font-size: 28px;
-      font-weight: normal;
-      line-height: 1;
-            display: block;
-    }
-
-    #close-map-lightbox:hover {
-      background-color: white;
-    }
-
-    #close-map-lightbox:hover span {
-            color: #4C4B42;
-    }
-
-    #open-map-lightbox:hover {
-      color: #2E2118;
-      border-color: #4C4B42;
-    }
-
-    #open-map-lightbox:hover .map-icon {
-      color: #2E2118;
-        }
-    </style>
-
-  <div class="image-wrapper">
-    <img id="mapa-img" class="main-image" src="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa_1.jpg" usemap="#mapa-interaktywna" alt="Mapa">
-    <div id="overlay" class="overlay"></div>
-        </div>
-
-  <map name="mapa-interaktywna">
-    <area shape="poly" coords="174,331,174,349,172,365,183,363,204,379,193,391,211,391,225,358,259,340,277,354,321,322,339,303,342,278,303,271,277,264,268,276,261,287,243,292,220,294,209,306,195,306,181,315" onmouseover="showOverlay('soto')" onmouseout="hideOverlay()" href="/search-by-map/?Location=Sotogrande%2CSotogrande+Alto%2CSotogrande+Costa%2CSotogrande+Marina%2CSotogrande+Puerto&PMin=250000">
-    <area shape="poly" coords="345,281,350,303,361,299,379,282,403,266,411,256,422,250,422,213,372,249" onmouseover="showOverlay('casares')" onmouseout="hideOverlay()" href="/manilva-casares/">
-    <area shape="poly" coords="426,210,428,248,436,239,454,215,464,211,471,213,489,200,497,195,507,196,521,197,529,195,556,188,566,189,575,195,588,196,601,202,612,204,619,203,628,175,621,165,595,165,578,158,563,162,549,158,535,168,517,179,496,171,464,181" onmouseover="showOverlay('estepona')" onmouseout="hideOverlay()" href="/estepona/">
-    <area shape="poly" coords="581,154,594,161,619,159,628,165,645,166,658,163,670,155,662,130,652,124,652,112,644,103,634,106,631,122,617,130,609,120,598,123" onmouseover="showOverlay('benahavis')" onmouseout="hideOverlay()" href="/benahavis/">
-    <area shape="poly" coords="628,206,656,199,674,199,695,194,704,194,718,198,757,215,776,234,786,238,801,251,819,266,832,276,844,262,829,255,829,240,812,237,798,231,804,219,803,209,793,198,775,187,789,167,791,159,782,155,775,171,765,173,762,183,734,178,729,170,704,162,695,164,684,157,673,159,652,170,637,170" onmouseover="showOverlay('marbella')" onmouseout="hideOverlay()" href="/marbella/">
-    <area shape="poly" coords="843,278,868,288,888,282,897,285,906,282,908,291,920,291,938,278,941,266,943,256,956,252,963,242,961,232,981,228,988,224,982,206,974,203,964,206,946,206,938,210,941,221,931,228,896,202,885,207,872,207,869,221,857,225,847,217,840,222,849,239,869,231,883,238,888,246,879,249,878,256,865,255,857,253,849,262" onmouseover="showOverlay('mijas')" onmouseout="hideOverlay()" href="/mijas/">
-    <area shape="poly" coords="943,274,953,270,957,263,975,252,988,248,989,230,966,237,966,248" onmouseover="showOverlay('fuengirola')" onmouseout="hideOverlay()" href="/fuengirola/">
-    <area shape="poly" coords="992,248,1003,250,1014,250,1026,255,1030,262,1039,253,1052,252,1049,232,1042,224,1027,222,1005,232,993,231" onmouseover="showOverlay('benalmadena')" onmouseout="hideOverlay()" href="/benalmadena/">
-    <area shape="poly" coords="1063,248,1111,217,1105,209,1095,213,1074,220,1067,227,1053,231" onmouseover="showOverlay('torremolinos')" onmouseout="hideOverlay()" href="/torremolinos/">
-  </map>
-    </div>
-
-<!-- Preload obrazków dla overlay -->
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-soto_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-casares_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-estepona_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-benahavis_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-marbella_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-mijas_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-fuengirola_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-benalmadena_1.jpg">
-<link rel="preload" as="image" href="https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-torremolinos_1.jpg">
-
-<!-- Skrypty -->
-<script src="https://unpkg.com/image-map-resizer@1.0.10/js/imageMapResizer.min.js"></script>
-<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 
     <script>
 class ExclusivePropertiesPage {
@@ -331,7 +335,7 @@ class ExclusivePropertiesPage {
         grid.innerHTML = '';
         
         if (count === 0) {
-            grid.innerHTML = '<div class="error-message">No properties found matching your criteria.</div>';
+            grid.innerHTML = '<div class="error-message">No results found matching your criteria.</div>';
             return;
         }
         
@@ -429,44 +433,6 @@ function initializeQuickFiltersToggle() {
     });
 }
 
-// Map lightbox functionality
-const lightbox = document.getElementById('map-lightbox');
-const wrapper = document.querySelector('.image-wrapper');
-
-document.getElementById('open-map-lightbox').addEventListener('click', function(e) {
-                        e.preventDefault();
-  lightbox.style.display = 'flex';
-});
-
-document.getElementById('close-map-lightbox').addEventListener('click', function() {
-  lightbox.style.display = 'none';
-  hideOverlay();
-});
-
-lightbox.addEventListener('click', function(e) {
-  if (!wrapper.contains(e.target)) {
-    lightbox.style.display = 'none';
-    hideOverlay();
-  }
-});
-
-window.addEventListener('load', () => {
-  const mapaImg = document.getElementById('mapa-img');
-  if (typeof imageMapResize === 'function' && mapaImg) {
-    imageMapResize.call(mapaImg);
-  }
-});
-
-function showOverlay(region) {
-  const overlay = document.getElementById('overlay');
-  overlay.style.backgroundImage = `url('https://solvistaproperty.com/wp-content/uploads/2025/05/mapa-${region}_1.jpg')`;
-  overlay.style.opacity = '1';
-}
-
-function hideOverlay() {
-  const overlay = document.getElementById('overlay');
-  overlay.style.opacity = '0';
-}
     </script>
 
 <?php get_footer(); ?> 

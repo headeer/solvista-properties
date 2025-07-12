@@ -15,15 +15,16 @@ body {
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1308px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0;
     width: 100%;
     box-sizing: border-box;
 }
 .page-template-property-exclusive-offers .ekit-template-content-markup >div >div {
     background-color: black;
     margin-bottom: 0;
+    padding-bottom: 80px;
 }
 /* Header section */
 .page-header {
@@ -138,12 +139,12 @@ body {
 .quick-filters-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 25px;
     align-items: center;
     .quick-filter-btn {
         color: white;
         &:hover {
-            color: #EA682F;
+            color: #4C4B42!important;
         }
     }
 }
@@ -151,7 +152,7 @@ body {
 .quick-filter-btn {
     display: inline-flex;
     align-items: center;
-    padding: 4px 6px;
+    padding: 4px 10px;
     background: #EA682F;
     border: 2px solid transparent;
     border-radius: 2px;

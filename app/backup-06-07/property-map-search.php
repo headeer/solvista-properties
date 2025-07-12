@@ -567,7 +567,7 @@ get_header();
             justify-content: flex-end;
             max-height: 36px;
         }
-        .clear-all-filters {
+        .advanced-filters-container .filter-buttons-col .clear-all-filters {
             background-color: transparent !important;
             color: #777 !important;
             border: 2px solid #777 !important;

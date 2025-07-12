@@ -1219,8 +1219,8 @@ class SearchByMap {
         if (resultsCount) {
             const count = this.properties.length;
             console.log('[RESULTS COUNT] Updating count to:', count);
-            resultsCount.textContent = count === 0 ? 'No properties found' : 
-                count === 1 ? '1 property found' : `${count} properties found`;
+            resultsCount.textContent = count === 0 ? 'No Results Found' : 
+                count === 1 ? '1 Result Found' : `${count} Results Found`;
             console.log('[RESULTS COUNT] Results count element text:', resultsCount.textContent);
         } else {
             console.error('[RESULTS COUNT] Element with id "results-count" not found!');
@@ -1260,7 +1260,7 @@ class SearchByMap {
             noProperties.className = 'no-properties-message';
             noProperties.innerHTML = `
                 <i class="fas fa-search"></i>
-                <h3>No Properties Found</h3>
+                <h3>No Results Found</h3>
                 <p>Try adjusting your search filters</p>
             `;
             container.appendChild(noProperties);
