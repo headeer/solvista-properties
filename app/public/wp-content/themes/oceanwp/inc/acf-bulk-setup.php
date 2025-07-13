@@ -62,9 +62,9 @@ function create_unified_property_field_group() {
                 'label' => 'Country',
                 'name' => 'country',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => ['Spain' => 'Spain'],
-                'default_value' => 'Spain'
+                'default_value' => ''
             ],
             // Province
             [
@@ -72,7 +72,7 @@ function create_unified_property_field_group() {
                 'label' => 'Province',
                 'name' => 'province',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Málaga' => 'Málaga',
                     'Alicante' => 'Alicante',
@@ -166,7 +166,7 @@ function create_unified_property_field_group() {
                 'label' => 'Location',
                 'name' => 'location',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     '26 de Febrero' => '26 de Febrero',
                     '503 Viviendas' => '503 Viviendas',
@@ -616,7 +616,7 @@ function create_unified_property_field_group() {
                 'label' => 'Type',
                 'name' => 'type',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Apartment' => 'Apartment',
                     'House' => 'House', 
@@ -630,7 +630,7 @@ function create_unified_property_field_group() {
                 'label' => 'Listed By',
                 'name' => 'listed_by',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Arkadiusz Szulc' => 'Arkadiusz Szulc',
                     'Malgorzata Danilczuk' => 'Malgorzata Danilczuk',
@@ -643,14 +643,14 @@ function create_unified_property_field_group() {
                 'label' => 'Viewings',
                 'name' => 'viewings',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'None' => 'None',
                     'Arkadiusz Szulc' => 'Arkadiusz Szulc',
                     'Malgorzata Danilczuk' => 'Malgorzata Danilczuk',
                     'Pawel Chaladaj' => 'Pawel Chaladaj'
                 ],
-                'default_value' => 'None'
+                'default_value' => ''
             ],
             // Beds
             [
@@ -658,7 +658,7 @@ function create_unified_property_field_group() {
                 'label' => 'Beds',
                 'name' => 'beds',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0,
                 'max' => 20
             ],
@@ -668,7 +668,7 @@ function create_unified_property_field_group() {
                 'label' => 'Baths',
                 'name' => 'baths',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0,
                 'max' => 20
             ],
@@ -678,7 +678,7 @@ function create_unified_property_field_group() {
                 'label' => 'Built (m²)',
                 'name' => 'built_sqm',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0
             ],
             // Terrace
@@ -695,7 +695,7 @@ function create_unified_property_field_group() {
                 'label' => 'Floor No',
                 'name' => 'floor',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0
             ],
             // Levels
@@ -704,7 +704,7 @@ function create_unified_property_field_group() {
                 'label' => 'Levels',
                 'name' => 'levels',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0
             ],
             // Completed Status
@@ -713,7 +713,7 @@ function create_unified_property_field_group() {
                 'label' => 'Completed',
                 'name' => 'completed',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Completed' => 'Completed',
                     'Under Construction' => 'Under Construction',
@@ -726,7 +726,7 @@ function create_unified_property_field_group() {
                 'label' => 'Year Completed',
                 'name' => 'completion_year',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => get_year_choices()
             ],
             // Garages/Parking
@@ -760,12 +760,12 @@ function create_unified_property_field_group() {
                 'label' => 'Dimensions',
                 'name' => 'dimensions',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Metres' => 'Metres',
                     'Feet' => 'Feet'
                 ],
-                'default_value' => 'Metres'
+                'default_value' => ''
             ],
             // Agency Ref
             [
@@ -819,7 +819,7 @@ function create_unified_property_field_group() {
                 'label' => 'Storeys',
                 'name' => 'storeys',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0,
                 'min' => 0,
                 'max' => 50
             ],
@@ -924,13 +924,13 @@ function create_unified_property_field_group() {
                 'label' => 'Sale Price Type',
                 'name' => 'sale_price_type',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0,
                 'choices' => [
                     'Fixed Price' => 'Fixed Price',
                     'Price Min.' => 'Price Min.',
                     'Price Range' => 'Price Range'
                 ],
-                'default_value' => 'Fixed Price'
+                'default_value' => ''
             ],
             // Sale Price
             [
@@ -997,7 +997,7 @@ function create_unified_property_field_group() {
                 'label' => 'For Sale',
                 'name' => 'for_sale',
                 'type' => 'true_false',
-                'default_value' => 1
+                'default_value' => 0
             ],
             // For Rent
             [
@@ -1359,7 +1359,7 @@ function create_unified_property_field_group() {
                 'label' => 'Property Address Line 1',
                 'name' => 'address_1',
                 'type' => 'text',
-                'required' => 1
+                'required' => 0
             ],
             [
                 'key' => 'field_address_2',
@@ -1770,8 +1770,8 @@ function create_dummy_properties() {
 // Remove test function since it worked
 // add_action('init', 'test_acf_bulk_setup');
 
-// Activate the unified tabbed field group
-add_action('init', 'create_manual_property_acf_fields'); 
+// DISABLED - Using fixed field groups from page-templates instead
+// add_action('init', 'create_manual_property_acf_fields'); 
 
 // Uncomment the line below to create dummy properties (do this only once!)
 // add_action('init', 'create_dummy_properties'); 

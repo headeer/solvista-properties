@@ -82,9 +82,9 @@ function create_details_field_group() {
                 'label' => 'Country',
                 'name' => 'country',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => ['Spain' => 'Spain'],
-                'default_value' => 'Spain'
+                'default_value' => '' // Removed default to prevent conflicts
             ],
             // Province
             [
@@ -92,7 +92,7 @@ function create_details_field_group() {
                 'label' => 'Province',
                 'name' => 'province',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => [
                     'Málaga' => 'Málaga',
                     'Alicante' => 'Alicante',
@@ -106,7 +106,7 @@ function create_details_field_group() {
                 'label' => 'Location',
                 'name' => 'location',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => []
             ],
             // Type
@@ -115,7 +115,7 @@ function create_details_field_group() {
                 'label' => 'Type',
                 'name' => 'type',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => [
                     'Apartment' => 'Apartment',
                     'House' => 'House', 
@@ -129,7 +129,7 @@ function create_details_field_group() {
                 'label' => 'SubType',
                 'name' => 'subtype',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => []
             ],
             // Beds
@@ -138,7 +138,7 @@ function create_details_field_group() {
                 'label' => 'Beds',
                 'name' => 'beds',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'min' => 0,
                 'max' => 20
             ],
@@ -148,7 +148,7 @@ function create_details_field_group() {
                 'label' => 'Baths',
                 'name' => 'baths',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'min' => 0,
                 'max' => 20
             ],
@@ -158,7 +158,7 @@ function create_details_field_group() {
                 'label' => 'Built (m²)',
                 'name' => 'built_sqm',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'min' => 0
             ],
             // Terrace
@@ -175,7 +175,7 @@ function create_details_field_group() {
                 'label' => 'Floor No',
                 'name' => 'floor',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'min' => 0
             ],
             // Levels
@@ -184,7 +184,7 @@ function create_details_field_group() {
                 'label' => 'Levels',
                 'name' => 'levels',
                 'type' => 'number',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'min' => 0
             ],
             // Completed Status
@@ -193,7 +193,7 @@ function create_details_field_group() {
                 'label' => 'Completed',
                 'name' => 'completed',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => [
                     'Completed' => 'Completed',
                     'Under Construction' => 'Under Construction',
@@ -206,9 +206,9 @@ function create_details_field_group() {
                 'label' => 'Year',
                 'name' => 'completion_year',
                 'type' => 'select',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'choices' => get_year_choices(),
-                'default_value' => date('Y')
+                'default_value' => '' // Removed default to prevent conflicts
             ],
             // Garden/Plot Size
             [
@@ -280,7 +280,7 @@ function create_pricing_field_group() {
                 'label' => 'For Sale',
                 'name' => 'for_sale',
                 'type' => 'true_false',
-                'default_value' => 1
+                'default_value' => 0 // Changed from 1 to 0 to prevent auto-selection
             ],
             [
                 'key' => 'field_sale_price',
@@ -729,7 +729,7 @@ function create_descriptions_field_group() {
                 'label' => 'Description (English)',
                 'name' => 'description_en',
                 'type' => 'textarea',
-                'required' => 1,
+                'required' => 0, // Changed from 1 to 0 to make optional
                 'rows' => 6
             ],
             [
@@ -798,7 +798,7 @@ function create_documents_field_group_pro() {
                         'name' => 'document_name',
                         'type' => 'text',
                         'instructions' => 'Give this document a descriptive name',
-                        'required' => 1,
+                        'required' => 0, // Changed from 1 to 0 to make optional
                         'placeholder' => 'e.g., Energy Certificate 2024',
                         'wrapper' => ['width' => '25%']
                     ],
@@ -808,7 +808,7 @@ function create_documents_field_group_pro() {
                         'name' => 'document_type',
                         'type' => 'select',
                         'instructions' => 'Select the type of document',
-                        'required' => 1,
+                        'required' => 0, // Changed from 1 to 0 to make optional
                         'choices' => [
                             'contract' => 'Sales Contract',
                             'deed' => 'Property Deed',
@@ -836,7 +836,7 @@ function create_documents_field_group_pro() {
                         'name' => 'document_file',
                         'type' => 'file',
                         'instructions' => 'Upload the document file',
-                        'required' => 1,
+                        'required' => 0, // Changed from 1 to 0 to make optional
                         'return_format' => 'array',
                         'preview_size' => 'thumbnail',
                         'mime_types' => 'pdf,doc,docx,xls,xlsx,jpg,jpeg,png,gif,zip',
@@ -975,7 +975,7 @@ function create_media_gallery_field_group() {
                         'name' => 'floor_plan_name',
                         'type' => 'text',
                         'instructions' => 'Name of this floor plan',
-                        'required' => 1,
+                        'required' => 0, // Changed from 1 to 0 to make optional
                         'placeholder' => 'e.g., Ground Floor, Level 1, Basement',
                         'wrapper' => ['width' => '30%']
                     ],
@@ -985,7 +985,7 @@ function create_media_gallery_field_group() {
                         'name' => 'floor_plan_file',
                         'type' => 'image',
                         'instructions' => 'Upload floor plan image',
-                        'required' => 1,
+                        'required' => 0, // Changed from 1 to 0 to make optional
                         'return_format' => 'array',
                         'preview_size' => 'thumbnail',
                         'mime_types' => 'jpg,jpeg,png,pdf',
@@ -1026,7 +1026,7 @@ function create_media_gallery_field_group() {
                                 'label' => 'Video Title',
                                 'name' => 'video_title',
                                 'type' => 'text',
-                                'required' => 1,
+                                'required' => 0, // Changed from 1 to 0 to make optional
                                 'wrapper' => ['width' => '50%']
                             ],
                             [
@@ -1035,7 +1035,7 @@ function create_media_gallery_field_group() {
                                 'name' => 'embed_code',
                                 'type' => 'textarea',
                                 'instructions' => 'Paste YouTube/Vimeo embed code',
-                                'required' => 1,
+                                'required' => 0, // Changed from 1 to 0 to make optional
                                 'rows' => 3,
                                 'wrapper' => ['width' => '50%']
                             ]
@@ -1052,7 +1052,7 @@ function create_media_gallery_field_group() {
                                 'label' => 'Map Title',
                                 'name' => 'map_title',
                                 'type' => 'text',
-                                'required' => 1,
+                                'required' => 0, // Changed from 1 to 0 to make optional
                                 'placeholder' => 'e.g., Property Location',
                                 'wrapper' => ['width' => '50%']
                             ],
@@ -1062,7 +1062,7 @@ function create_media_gallery_field_group() {
                                 'name' => 'map_embed_code',
                                 'type' => 'textarea',
                                 'instructions' => 'Paste Google Maps embed iframe code',
-                                'required' => 1,
+                                'required' => 0, // Changed from 1 to 0 to make optional
                                 'rows' => 3,
                                 'wrapper' => ['width' => '50%']
                             ]
@@ -1101,7 +1101,7 @@ function create_address_field_group() {
                 'label' => 'Property Address Line 1',
                 'name' => 'address_1',
                 'type' => 'text',
-                'required' => 1
+                'required' => 0 // Changed from 1 to 0 to make optional
             ],
             [
                 'key' => 'field_address_2',
@@ -1385,13 +1385,13 @@ function create_dummy_properties() {
 // Remove test function since it worked
 // add_action('init', 'test_acf_bulk_setup');
 
-// Uncomment the line below to run the field creation (do this only once!)
+// Create fields automatically on init (fixed to prevent publishing failures)
 add_action('init', 'create_manual_property_acf_fields'); 
 
 // Uncomment the line below to create dummy properties (do this only once!)
 // add_action('init', 'create_dummy_properties'); 
 
-// FIELD CREATION COMPLETED - Lines commented out to prevent re-running 
+// FIELD CREATION COMPLETED - Fixed required fields to prevent publishing failures 
 
 // Add this to functions.php to register property post type
 function register_property_post_type() {
