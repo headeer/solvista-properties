@@ -1884,7 +1884,7 @@ function fetch_curl_json($url) {
 	curl_close(handle: $curl);
 	return json_decode($response, true);;
  }
-require_once get_template_directory() . '/inc/acf-bulk-setup.php';
+require_once get_template_directory() . '/page-templates/acf-bulk-setup.php';
 
 /**
  * Get enhanced properties from ACF fields with full property data structure

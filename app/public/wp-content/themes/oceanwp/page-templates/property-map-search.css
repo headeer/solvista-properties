@@ -596,15 +596,10 @@
   z-index: 1;
 }
 
-.custom-marker:hover {
-  transform: scale(1.1);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  z-index: 2;
-}
+
 
 .custom-marker.active {
   box-shadow: 0 4px 12px rgba(234, 104, 47, 0.3);
-  animation: markerPulse 2s infinite;
   z-index: 3;
 }
 
@@ -2985,14 +2980,12 @@ body {
 }
 
 .custom-marker:hover {
-  transform: scale(1.1);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   z-index: 2;
 }
 
 .custom-marker.active {
   box-shadow: 0 4px 12px rgba(234, 104, 47, 0.3);
-  animation: markerPulse 2s infinite;
   z-index: 3;
 }
 
@@ -3039,8 +3032,9 @@ body {
 .custom-marker:hover,
 .custom-marker.marker-highlighted {
   z-index: 1001 !important;
-  transform: translateY(-2px) scale(1.05);
-  animation: markerFloat 0.5s ease;
+  &.custom-marker::after {
+    bottom: -14px;
+  }
 }
 
 /* Ensure highlighted markers stay above others */
@@ -3128,6 +3122,77 @@ body {
     min-height: 50px !important;
     font-size: 14px !important;
     font-weight: bold !important;
+  }
+
+  /* Mobile popup styles - 2 columns */
+  .property-popup {
+    max-width: 320px !important;
+    left: -120px !important;
+  }
+
+  .property-popup-content {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-gap: 8px !important;
+    padding: 12px !important;
+  }
+
+  .property-popup img {
+    grid-column: 1 / -1 !important;
+    height: 120px !important;
+  }
+
+  .property-popup h3 {
+    grid-column: 1 / -1 !important;
+    font-size: 14px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .property-popup .price {
+    grid-column: 1 / 2 !important;
+    font-size: 18px !important;
+    margin: 0 !important;
+  }
+
+  .property-popup .location {
+    grid-column: 2 / 3 !important;
+    font-size: 11px !important;
+    margin: 0 !important;
+    align-self: end !important;
+  }
+
+  .property-popup .features {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+  }
+
+  .property-popup .features span {
+    font-size: 10px !important;
+    padding: 2px 0 !important;
+  }
+
+  .popup-actions {
+    grid-column: 1 / -1 !important;
+    margin-top: 8px !important;
+  }
+
+  .popup-actions .view-details-btn {
+    font-size: 12px !important;
+    padding: 8px 12px !important;
+  }
+
+  /* Disable scrolling to property cards on mobile */
+  .property-card {
+    scroll-margin-top: 0 !important;
+  }
+
+  /* Mobile popup content wrapper */
+  .leaflet-popup-content {
+    width: 320px !important;
   }
 }
 

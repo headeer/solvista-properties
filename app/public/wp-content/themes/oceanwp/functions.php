@@ -2348,3 +2348,9 @@ function handle_property_contact_form() {
 }
 add_action('wp_ajax_property_contact_form', 'handle_property_contact_form');
 add_action('wp_ajax_nopriv_property_contact_form', 'handle_property_contact_form');
+
+// Include clean ACF setup
+require_once get_template_directory() . '/inc/acf-bulk-setup.php';
+
+// Include ACF test page (for debugging)
+require_once get_template_directory() . '/inc/acf-test.php';
