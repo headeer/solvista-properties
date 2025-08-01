@@ -360,9 +360,9 @@ class ExclusivePropertiesPage {
                         </div>
             <div class="property-content">
                 <div>
+                    <h3 class="property-title">${property.title}</h3>
                     <div class="property-location">${location}</div>
                                 <div class="property-price">${price}</div>
-                    <h3 class="property-title">${property.title}</h3>
                     <p class="property-description">${property.description || 'Luxury property in Costa del Sol'}</p>
                             <div class="property-features">
                         <div class="rs-row pricee2">

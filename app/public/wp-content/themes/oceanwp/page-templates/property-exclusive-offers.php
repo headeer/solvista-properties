@@ -474,9 +474,9 @@ class ExclusivePropertiesPage {
             </div>
             <div class="property-content">
                 <div>
+                    <h3 class="property-title">${title}</h3>
                     <div class="property-location">${location}</div>
                     <div class="property-price">${price}</div>
-                    <h3 class="property-title">${title}</h3>
                     <p class="property-description">${description}</p>
                     <div class="property-features">
                         <div class="rs-row pricee2">

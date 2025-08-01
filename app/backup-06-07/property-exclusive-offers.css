@@ -28,7 +28,7 @@ body {
 }
 /* Header section */
 .page-header {
-    padding: 100px 0;
+    padding: 100px 0 0;
     background-color: transparent;
 }
 
@@ -55,7 +55,7 @@ body {
     color: #EA682F;
 }
 
-.page-title h1 {
+.page-header .page-title h1 {
     font-family: 'Onest', sans-serif;
     font-size: 48px;
     font-weight: 600;
@@ -74,7 +74,7 @@ body {
 
 /* Quick filters section */
 .quick-filters-section {
-    padding: 30px 0;
+    padding: 30px 0 0;
     border-bottom: 1px solid #eee;
 }
 
@@ -82,7 +82,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
 }
 
 .quick-filters-header {
@@ -97,7 +97,7 @@ body {
 }
 
 .quick-filters-arrow {
-    color: #4C4B42;
+    color: #EA682F;
     font-size: 14px;
     margin-right: 10px;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -117,9 +117,10 @@ body {
 
 .quick-filters-label {
     color: #4C4B42;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     letter-spacing: 3px;
+    letter-spacing: 22.4px;
     text-transform: uppercase;
     margin: 0;
 }
@@ -159,9 +160,10 @@ body {
     color: white;
     text-transform: uppercase;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    letter-spacing: 1px;
+    letter-spacing: 3px;
+    line-height: 20.8px;
     transition: all 0.3s ease;
     cursor: pointer;
     white-space: nowrap;
@@ -215,7 +217,7 @@ body {
     grid-template-columns: 1fr;
     gap: 30px;
     margin-bottom: 40px;
-    padding: 0 20px;
+    padding: 0;
 }
 
 .property-card {
