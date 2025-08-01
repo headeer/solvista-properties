@@ -2322,7 +2322,7 @@ get_header();
                 <div class="quick-filters-row" role="group" aria-label="Property type filters">
                     <button type="button" class="quick-filter-button" data-filter="new-development" 
                             aria-pressed="false" aria-label="Filter by New Development properties">
-                        <span>New Development</span>
+                        <span>New Developments</span>
                     </button>
                     <button type="button" class="quick-filter-button" data-filter="frontline-beach" 
                             aria-pressed="false" aria-label="Filter by Frontline Beach properties">

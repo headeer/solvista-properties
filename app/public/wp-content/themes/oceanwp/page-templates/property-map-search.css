@@ -1375,28 +1375,6 @@
   }
 }
 
-.quick-filters-container .quick-filters-row .quick-filter-button span {
-  /* Essential styles from computed values */
-  font-family: Onest, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 3px;
-  line-height: 22.4px;
-  text-transform: uppercase;
-  color: rgb(255, 255, 255);
-  display: inline;
-  margin: 0;
-  padding: 4px 6px;
-  text-align: left;
-  vertical-align: baseline;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
 
 
 
@@ -1419,7 +1397,6 @@
 
 .quick-filters-container .quick-filters-row .quick-filter-button::before {
   content: "/ " !important;
-  margin-right: 8px !important;
   margin-left: 0 !important;
   font-weight: 300 !important;
   color: white !important;
@@ -1654,10 +1631,9 @@
 
   
   .quick-filters-container .quick-filters-row .quick-filter-button span {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 3px;
-    line-height: 22.4px;
     text-transform: uppercase;
     color: inherit;
     display: inline;
@@ -1676,7 +1652,6 @@
 
   .quick-filters-container .quick-filters-row .quick-filter-button::before {
     content: "/ " !important;
-    margin-right: 8px !important;
     margin-left: 0 !important;
     font-weight: 300 !important;
     color: white !important;
@@ -1905,9 +1880,9 @@
 
   .quick-filters-container .quick-filters-row .quick-filter-button span {
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    line-height: 20.8px;
     text-transform: uppercase;
     color: inherit;
     display: inline;
@@ -1925,7 +1900,6 @@
   }
 
   .quick-filters-container .quick-filters-row .quick-filter-button::before {
-    margin-right: 6px !important;
     font-size: 13px !important;
   }
 
@@ -3885,7 +3859,7 @@ font-size: var(--e-global-typography-accent-font-size);
 .sort-dropdown {
   position: absolute;
   top: 100%;
-  left: -134px;
+  left: -51px;
   min-width: 250px;
   background: white;
   border: 1px solid #ddd;

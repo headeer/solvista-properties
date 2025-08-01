@@ -108,6 +108,14 @@ window.hideGlobalLoader = function() {
     if (loader) {
         loader.style.display = 'none';
     }
+    
+    // Also reset any search button loading state
+    const searchButton = document.querySelector('.search-properties-button');
+    if (searchButton) {
+        searchButton.removeAttribute('data-loading');
+        searchButton.style.pointerEvents = 'auto';
+        searchButton.style.opacity = '1';
+    }
 };
 // Helper function for logging
 // Debounce helper function
@@ -320,8 +328,9 @@ class SearchByMap {
         this.mapStyle = null;
         this.urlResetTimer = null; // Timer to reset URL flag
         this.zoomDebounceTimer = null; // Timer for zoom-based property reloading
-        this.lastZoom = 10; // Store last zoom level
+        this.lastZoom = 12; // Store last zoom level
         this.lastRequestParams = null; // Track last request to avoid duplicates
+        this.isLoadingProperties = false; // Flag to prevent multiple simultaneous property loads
         // Loading enhancement timers
         this.loadingStartTime = null;
         this.loadingEnhancementTimer = null;
@@ -480,13 +489,13 @@ class SearchByMap {
         }
         // Detect mobile device for better initial zoom
         const isMobile = window.innerWidth <= 768;
-        const initialZoom = isMobile ? 12 : 14; // Lower initial zoom for mobile
+        const initialZoom = isMobile ? 14 : 16; // Increased zoom levels for better detail
         // Initialize map with Costa del Sol coordinates
         this.map = L.map('map', {
             center: L.latLng(36.7213, -4.4217), // Costa del Sol coordinates
             zoom: initialZoom, // Mobile-optimized initial zoom level
             zoomControl: true,
-            minZoom: 10, // Allow more zoom out for better overview
+            minZoom: 12, // Increased minimum zoom for better detail
             maxZoom: 17, // Limit to 17 for optimal road visibility with unlimited properties
             crs: L.CRS.EPSG3857, // Explicitly set the coordinate reference system
             scrollWheelZoom: 'center', // Center-focused zoom with scroll wheel
@@ -560,8 +569,8 @@ class SearchByMap {
         // Prevent zoom out beyond minZoom and ensure maxZoom is respected
         this.map.on('zoom', () => {
             const currentZoom = this.map.getZoom();
-            if (currentZoom < 10) {
-                this.map.setZoom(10);
+            if (currentZoom < 12) {
+                this.map.setZoom(12);
             }
             // Limit zoom to 17 for optimal road visibility
             if (currentZoom > 17) {
@@ -738,6 +747,20 @@ class SearchByMap {
                 display: block !important;
                 visibility: visible !important;
                 opacity: 1 !important;
+            }
+            
+            /* Style for price range markers */
+            .custom-marker.price-range::after {
+                content: '';
+                position: absolute;
+                bottom: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-top: 8px solid #EA682F;
             }
         `;
         document.head.appendChild(style);
@@ -951,17 +974,30 @@ class SearchByMap {
             if (window.showGlobalLoader) {
                 window.showGlobalLoader();
             }
-            // Get current zoom level and property limit
-            const currentZoom = this.map ? this.map.getZoom() : 10;
+                    // Get current zoom level and property limit
+        const currentZoom = this.map ? this.map.getZoom() : 12;
             // Zoom-based property limiting removed - using client-side filtering instead
             // Build API URL with filter parameters
             const params = new URLSearchParams();
             // Zoom-based limit parameter removed - using client-side filtering instead
-            // Add filters with correct parameter names and comma separation for multiple values
+            // Add filters with correct parameter names and separate parameters for multiple values
             if (globalFilters.location) {
                 const locations = Array.isArray(globalFilters.location) ? globalFilters.location : [globalFilters.location];
                 if (locations.length > 0) {
-                    params.set('Location', locations.join(','));
+                    // Split by comma if it's a single string with comma-separated locations
+                    const allLocations = [];
+                    locations.forEach(location => {
+                        if (location.includes(',')) {
+                            allLocations.push(...location.split(',').map(loc => loc.trim()));
+                        } else {
+                            allLocations.push(location);
+                        }
+                    });
+                    
+                    // Add each location as a separate parameter
+                    allLocations.forEach(location => {
+                        params.append('Location', location);
+                    });
                 }
             }
             if (globalFilters.propertyType) {
@@ -1475,9 +1511,13 @@ class SearchByMap {
                     // Ensure marker dimensions are even numbers for better centering
                     const adjustedWidth = markerWidth % 2 === 0 ? markerWidth : markerWidth + 1;
                     const adjustedHeight = markerHeight % 2 === 0 ? markerHeight : markerHeight + 1;
+                    // Check if this property has a price range
+                    const hasPriceRange = this.isPriceRange(property.price);
+                    const markerClass = hasPriceRange ? 'custom-marker price-range' : 'custom-marker';
+                    
                     const marker = L.marker([lat, lng], {
                         icon: L.divIcon({
-                            className: 'custom-marker',
+                            className: markerClass,
                             html: `<div class="price-marker">${this.formatPrice(property.price)}</div>`,
                             iconSize: [adjustedWidth, adjustedHeight],
                             iconAnchor: [adjustedWidth/2, adjustedHeight], // Center horizontally, position at point
@@ -1509,6 +1549,24 @@ class SearchByMap {
                         // Prevent event bubbling
                         e.originalEvent.stopPropagation();
                         e.originalEvent.preventDefault();
+                        
+                        // Check if there's already an open popup
+                        if (this.map && this.map._popup) {
+                            const currentPopup = this.map._popup;
+                            const currentPropertyId = currentPopup._source && currentPopup._source.propertyId;
+                            
+                            // If clicking on the same property marker, toggle the popup
+                            if (currentPropertyId === property.id) {
+                                this.map.closePopup();
+                                return; // Don't proceed with opening popup
+                            }
+                            
+                            // If clicking on a different property marker, close the current popup
+                            if (currentPropertyId && currentPropertyId !== property.id) {
+                                this.map.closePopup();
+                            }
+                        }
+                        
                         // When clicking on marker, open the popup
                         this.showPropertyOnMap(property);
                         this.highlightPropertyCard(property.id);
@@ -1685,6 +1743,14 @@ class SearchByMap {
     }
     // Helper method to load properties with proper loading indicator
     async loadPropertiesWithLoader(page = 1) {
+        // Prevent multiple simultaneous calls
+        if (this.isLoadingProperties) {
+            console.log('Properties already loading, skipping request');
+            return;
+        }
+        
+        this.isLoadingProperties = true;
+        
         // Show loading indicator
         if (window.showGlobalLoader) {
             window.showGlobalLoader();
@@ -1692,11 +1758,13 @@ class SearchByMap {
         try {
             await this.loadProperties(page);
         } catch (error) {
+            console.error('Error loading properties:', error);
         } finally {
             // Hide loading indicator
             if (window.hideGlobalLoader) {
                 window.hideGlobalLoader();
             }
+            this.isLoadingProperties = false;
         }
     }
     showLoadingIndicator() {
@@ -2255,28 +2323,57 @@ class SearchByMap {
                         this.map.keyboard.enable();
                     }
                 };
+                
+                // Add zoom change event listener
+                this.map.on('zoomend', () => {
+                    console.log('🔍 ZOOM EVENT - Current zoom level:', this.map.getZoom());
+                    console.log('🔍 ZOOM EVENT - Is property focused:', this.isPropertyFocused);
+                    console.log('🔍 ZOOM EVENT - Background loaded:', this.backgroundLoaded);
+                    console.log('🔍 ZOOM EVENT - All properties size:', this.allProperties.size);
+                    console.log('🔍 ZOOM EVENT - Current filters:', globalFilters);
+                    this.handleZoomChange();
+                });
+                
                 this.map.on('moveend', () => {
+                    console.log('🗺️ MAP MOVE EVENT - Map moved to new position');
+                    console.log('🗺️ MAP MOVE EVENT - Is property focused:', this.isPropertyFocused);
+                    console.log('🗺️ MAP MOVE EVENT - Location set from URL:', this.locationSetFromUrl);
+                    console.log('🗺️ MAP MOVE EVENT - Current filters:', globalFilters);
+                    
                     if (this.isPropertyFocused) {
+                        console.log('🗺️ MAP MOVE EVENT - Skipping due to property focus');
                         return;
                     }
                     // Prevent popup closing during property focus
                     if (this.preventPopupClose) {
+                        console.log('🗺️ MAP MOVE EVENT - Skipping due to popup close prevention');
                         return;
                     }
-                    if (isMapLoading) return;
+                    if (isMapLoading) {
+                        console.log('🗺️ MAP MOVE EVENT - Skipping due to map loading');
+                        return;
+                    }
                     if (mapMoveTimeout) clearTimeout(mapMoveTimeout);
                     mapMoveTimeout = setTimeout(async () => {
                         const bounds = this.map.getBounds();
                         const center = bounds.getCenter();
+                        console.log('🗺️ MAP MOVE EVENT - Map bounds:', bounds);
+                        console.log('🗺️ MAP MOVE EVENT - Map center:', center);
+                        
                         const citiesInView = [];
                         for (const [city, coords] of Object.entries(cityCoordinates)) {
                             const distance = this.calculateDistance(center.lat, center.lng, coords.lat, coords.lng);
                             if (distance <= 10) citiesInView.push(city);
                         }
+                        console.log('🗺️ MAP MOVE EVENT - Cities in view:', citiesInView);
+                        console.log('🗺️ MAP MOVE EVENT - Last visible cities:', lastVisibleCities);
+                        
                         if (!arraysEqual(citiesInView, lastVisibleCities)) {
+                            console.log('🗺️ MAP MOVE EVENT - Cities changed, updating...');
                             lastVisibleCities = citiesInView.slice();
                             // Reset URL flag on significant map movement to re-enable dynamic loading
                             if (this.locationSetFromUrl && citiesInView.length > 0) {
+                                console.log('🗺️ MAP MOVE EVENT - Resetting URL flag');
                                 this.locationSetFromUrl = false;
                                 if (this.urlResetTimer) {
                                     clearTimeout(this.urlResetTimer);
@@ -2285,6 +2382,7 @@ class SearchByMap {
                             }
                             // Don't override location if it was set from URL
                             if (!this.locationSetFromUrl) {
+                                console.log('🗺️ MAP MOVE EVENT - Updating global filters location to:', citiesInView);
                                 globalFilters.location = citiesInView;
                                 // Update query params
                                 if (typeof this.updateUrlWithFilters === 'function') {
@@ -2295,6 +2393,7 @@ class SearchByMap {
                             }
                             // Only update UI and reload properties if location wasn't set from URL
                             if (!this.locationSetFromUrl) {
+                                console.log('🗺️ MAP MOVE EVENT - Updating UI and reloading properties');
                                 // Update location filter UI
                                 if (typeof this.updateCheckboxesFromFilters === 'function') {
                                     this.updateCheckboxesFromFilters(globalFilters);
@@ -2308,11 +2407,14 @@ class SearchByMap {
                                 // Check if we have cached data for these cities
                                 if (this.backgroundLoaded && this.allProperties.size > 0) {
                                     console.log('⚡ Using cached data for map movement');
-                                    this.filterPropertiesClientSide(globalFilters);
+                                    const success = this.filterPropertiesClientSide(globalFilters);
+                                    console.log('⚡ Client-side filtering result:', success);
                                 } else {
                                     console.log('🌐 Loading properties from API for map movement');
                                     await this.loadProperties(1);
                                 }
+                            } else {
+                                console.log('🗺️ MAP MOVE EVENT - Skipping property reload due to URL location');
                             }
                         } else {
                             console.log('🗺️ Map moved but same cities in view');
@@ -2321,6 +2423,7 @@ class SearchByMap {
                 });
             }
         } catch (error) {
+            console.error('❌ Error in setupEventListeners:', error);
         }
     }
     setupFilterControls() {
@@ -3166,6 +3269,13 @@ class SearchByMap {
         const formatted = numPrice.toLocaleString('de-DE');
         return `${formatted} €`;
     }
+
+    // Helper method to check if a price is a range
+    isPriceRange(price) {
+        if (!price) return false;
+        const priceStr = String(price);
+        return priceStr.includes('-') || priceStr.toLowerCase().includes(' to ');
+    }
     createPropertyPopup(property) {
         return `
             <div class="property-popup">
@@ -3555,26 +3665,27 @@ class SearchByMap {
             // Only scroll to property card on desktop (not mobile)
             const isMobile = window.innerWidth <= 768;
             if (!isMobile) {
-                // Find the property-list-container
-                const propertyListContainer = document.querySelector('.property-list-container');
-                if (propertyListContainer) {
-                    // First scroll the card into view
-                    targetCard.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                        inline: 'nearest'
+                // Find the property-list container (the scrollable container)
+                const propertyList = document.querySelector('.property-list');
+                if (propertyList) {
+                    // Calculate the card's position relative to the property-list container
+                    const containerRect = propertyList.getBoundingClientRect();
+                    const cardRect = targetCard.getBoundingClientRect();
+                    const additionalOffset = 20; // 20px additional space above
+                    
+                    // Calculate the scroll position to center the card in the container
+                    const cardTop = targetCard.offsetTop;
+                    const containerHeight = propertyList.clientHeight;
+                    const cardHeight = targetCard.offsetHeight;
+                    
+                    // Calculate the target scroll position to show the card with some space above
+                    const targetScrollTop = cardTop - additionalOffset;
+                    
+                    // Smooth scroll to the target position
+                    propertyList.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth'
                     });
-                    // Add a small additional scroll to show more space above the card
-                    setTimeout(() => {
-                        // Calculate the card's position relative to the container
-                        const containerRect = propertyListContainer.getBoundingClientRect();
-                        const cardRect = targetCard.getBoundingClientRect();
-                        const additionalOffset = 20; // 10px additional space above
-                        // Calculate how much to scroll within the container
-                        const scrollOffset = cardRect.top - containerRect.top - additionalOffset;
-                        // Scroll the container
-                        propertyListContainer.scrollTop += scrollOffset;
-                    }, 100);
                 }
             }
         } else {
@@ -4395,9 +4506,21 @@ class PropertyFilters {
         });
         // Search Properties Button - This is the ONLY place that should trigger API calls
         const searchButton = document.querySelector('.search-properties-button');
-        if (searchButton) {
+        if (searchButton && !searchButton.hasAttribute('data-listener-added')) {
+            searchButton.setAttribute('data-listener-added', 'true');
             searchButton.addEventListener('click', (e) => {
                 e.preventDefault();
+                
+                // Prevent multiple clicks during loading
+                if (searchButton.hasAttribute('data-loading')) {
+                    console.log('Search already in progress, ignoring click');
+                    return;
+                }
+                
+                // Mark button as loading
+                searchButton.setAttribute('data-loading', 'true');
+                searchButton.style.pointerEvents = 'none';
+                searchButton.style.opacity = '0.6';
                 
                 // Get reference value from input and update global filters
                 const referenceInput = document.getElementById('reference-input');
@@ -4468,6 +4591,13 @@ class PropertyFilters {
                             window.searchByMap.loadProperties(1);
                         }
                     }
+                    
+                    // Reset button state after client-side filtering
+                    setTimeout(() => {
+                        searchButton.removeAttribute('data-loading');
+                        searchButton.style.pointerEvents = 'auto';
+                        searchButton.style.opacity = '1';
+                    }, 100);
                 } else {
                     console.log('🌐 Search Properties: No cached data, making API call');
                     // Show loader
@@ -4484,6 +4614,13 @@ class PropertyFilters {
                             window.hideGlobalLoader();
                         }
                     }
+                    
+                    // Reset button state after API call
+                    setTimeout(() => {
+                        searchButton.removeAttribute('data-loading');
+                        searchButton.style.pointerEvents = 'auto';
+                        searchButton.style.opacity = '1';
+                    }, 100);
                 }
             });
         } else {

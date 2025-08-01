@@ -172,7 +172,10 @@ get_header();
             font-weight: 500;
 
             span {
-                font-size: 14px;
+                font-size: 13px;
+                line-height: 20.8px;
+                letter-spacing: 3px;
+                padding: 3px 3px;
                 font-weight: 500;
             }
         }
@@ -2076,7 +2079,67 @@ get_header();
                 'La Carihuela': { lat: 36.6200, lng: -4.5100 },
                 'Sotogrande Costa': { lat: 36.2814, lng: -5.2714 },
                 'Sotogrande Marina': { lat: 36.2900, lng: -5.2600 },
-                'Sotogrande Playa': { lat: 36.2750, lng: -5.2800 }
+                'Sotogrande Playa': { lat: 36.2750, lng: -5.2800 },
+                'Los Barrios': { lat: 36.5300, lng: -4.6100 },
+                'Algeciras': { lat: 36.1300, lng: -5.4500 },
+                'San Roque': { lat: 36.2814, lng: -5.2714 },
+                'La Línea': { lat: 36.4182, lng: -5.1456 },
+                'La Alcaidesa': { lat: 36.5126, lng: -5.0463 },
+                'San Roque Club': { lat: 36.5126, lng: -5.0463 },
+                'Sotogrande Alto': { lat: 36.5982, lng: -4.5148 },
+                'Sotogrande Puerto': { lat: 36.6177, lng: -4.5005 },
+                'Guadiaro': { lat: 36.5394, lng: -4.6245 },
+                'Torreguadiaro': { lat: 36.5394, lng: -4.6245 },
+                'Pueblo Nuevo de Guadiaro': { lat: 36.5394, lng: -4.6245 },
+                'San Enrique': { lat: 36.5394, lng: -4.6245 },
+                'San Martín de Tesorillo': { lat: 36.5394, lng: -4.6245 },
+                'San Diego': { lat: 36.5394, lng: -4.6245 },
+                'Punta Chullera': { lat: 36.5394, lng: -4.6245 },
+                'Manilva': { lat: 36.5394, lng: -4.6245 },
+                'Sabinillas': { lat: 36.5394, lng: -4.6245 },
+                'Duquesa': { lat: 36.5394, lng: -4.6245 },
+                'Casares Costa': { lat: 36.5394, lng: -4.6245 },
+                'Estepona': { lat: 36.5394, lng: -4.6245 },
+                'Cancelada': { lat: 36.5394, lng: -4.6245 },
+                'Selwo': { lat: 36.5394, lng: -4.6245 },
+                'New Golden Mile': { lat: 36.5394, lng: -4.6245 },
+                'Benahavis': { lat: 36.5394, lng: -4.6245 },
+                'Marbella': { lat: 36.5394, lng: -4.6245 },
+                'San Pedro': { lat: 36.5394, lng: -4.6245 },
+                'Puerto Banus': { lat: 36.5394, lng: -4.6245 },
+                'Nueva Andalucía': { lat: 36.5394, lng: -4.6245 },
+                'Aloha': { lat: 36.5394, lng: -4.6245 },
+                'Las Brisas': { lat: 36.5394, lng: -4.6245 },
+                'Los Naranjos': { lat: 36.5394, lng: -4.6245 },
+                'Golden Mile': { lat: 36.5394, lng: -4.6245 },
+                'Sierra Blanca': { lat: 36.5394, lng: -4.6245 },
+                'Nagueles': { lat: 36.5394, lng: -4.6245 },
+                'Marbella East': { lat: 36.5394, lng: -4.6245 },
+                'Cabopino': { lat: 36.5394, lng: -4.6245 },
+                'Elviria': { lat: 36.5394, lng: -4.6245 },
+                'Las Chapas': { lat: 36.5394, lng: -4.6245 },
+                'Costabella': { lat: 36.5394, lng: -4.6245 },
+                'El Rosario': { lat: 36.5394, lng: -4.6245 },
+                'Elviria Hills': { lat: 36.5394, lng: -4.6245 },
+                'La Mairena': { lat: 36.5394, lng: -4.6245 },
+                'Ojén': { lat: 36.5394, lng: -4.6245 },
+                'Mijas': { lat: 36.5394, lng: -4.6245 },
+                'Mijas Costa': { lat: 36.5394, lng: -4.6245 },
+                'Mijas Pueblo': { lat: 36.5394, lng: -4.6245 },
+                'La Cala': { lat: 36.5394, lng: -4.6245 },
+                'La Cala de Mijas': { lat: 36.5394, lng: -4.6245 },
+                'Riviera del Sol': { lat: 36.5394, lng: -4.6245 },
+                'Calahonda': { lat: 36.5394, lng: -4.6245 },
+                'Fuengirola': { lat: 36.5394, lng: -4.6245 },
+                'Torreblanca': { lat: 36.5394, lng: -4.6245 },
+                'Los Boliches': { lat: 36.5394, lng: -4.6245 },
+                'Torremuelle': { lat: 36.5394, lng: -4.6245 },
+                'Benalmadena': { lat: 36.5394, lng: -4.6245 },
+                'Benalmadena Costa': { lat: 36.5394, lng: -4.6245 },
+                'Arroyo de la Miel': { lat: 36.5394, lng: -4.6245 },
+                'Torremolinos': { lat: 36.5394, lng: -4.6245 },
+                'Playamar': { lat: 36.5394, lng: -4.6245 },
+                'Malaga': { lat: 36.5394, lng: -4.6245 }
             };
 
             // DISABLED: Function to center map on selected location
@@ -2181,9 +2244,7 @@ get_header();
                     <span>Quick Search</span>
                 </button>
                 <div class="map-search-quick-text">
-                    <div class="map">
-                        <!-- Link do otwarcia lightboxa -->
-                       <!-- Link do otwarcia lightboxa -->
+                   <!-- Link do otwarcia lightboxa -->
 <div style="display: flex; justify-content: flex-end;">
   <a href="#" id="open-map-lightbox" style="
     font-family: 'Onest', sans-serif;
@@ -2363,8 +2424,6 @@ get_header();
 </script>
 
 
-                    </div>
-
                 </div>
 
             </div>
@@ -2380,7 +2439,7 @@ get_header();
                 <div class="quick-filters-row" role="group" aria-label="Property type filters">
                     <button type="button" class="quick-filter-button" data-filter="new-development" aria-pressed="false"
                         aria-label="Filter by New Development properties">
-                        <span>New Development</span>
+                        <span>New Developments</span>
                     </button>
                     <button type="button" class="quick-filter-button" data-filter="frontline-beach" aria-pressed="false"
                         aria-label="Filter by Frontline Beach properties">
@@ -2445,311 +2504,71 @@ get_header();
                                             </div>
                                         </div>
                                         <div class="group-items">
-                                            <!-- Main Areas -->
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-malaga" type="checkbox"
-                                                    name="location" value="Málaga" data-parent="all" />
-                                                <label class="cbx" for="location-malaga">
-                                                    <span>Málaga</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-marbella" type="checkbox"
-                                                    name="location" value="Marbella" data-parent="all" />
-                                                <label class="cbx" for="location-marbella">
-                                                    <span>Marbella</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-estepona" type="checkbox"
-                                                    name="location" value="Estepona" data-parent="all" />
-                                                <label class="cbx" for="location-estepona">
-                                                    <span>Estepona</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-fuengirola" type="checkbox"
-                                                    name="location" value="Fuengirola" data-parent="all" />
-                                                <label class="cbx" for="location-fuengirola">
-                                                    <span>Fuengirola</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-mijas" type="checkbox"
-                                                    name="location" value="Mijas" data-parent="all" />
-                                                <label class="cbx" for="location-mijas">
-                                                    <span>Mijas</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-benalmadena" type="checkbox"
-                                                    name="location" value="Benalmadena" data-parent="all" />
-                                                <label class="cbx" for="location-benalmadena">
-                                                    <span>Benalmadena</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-torremolinos" type="checkbox"
-                                                    name="location" value="Torremolinos" data-parent="all" />
-                                                <label class="cbx" for="location-torremolinos">
-                                                    <span>Torremolinos</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-antequera" type="checkbox"
-                                                    name="location" value="Antequera" data-parent="all" />
-                                                <label class="cbx" for="location-antequera">
-                                                    <span>Antequera</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-ronda" type="checkbox"
-                                                    name="location" value="Ronda" data-parent="all" />
-                                                <label class="cbx" for="location-ronda">
-                                                    <span>Ronda</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-sotogrande" type="checkbox"
-                                                    name="location" value="Sotogrande" data-parent="all" />
-                                                <label class="cbx" for="location-sotogrande">
-                                                    <span>Sotogrande</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-casares" type="checkbox"
-                                                    name="location" value="Casares" data-parent="all" />
-                                                <label class="cbx" for="location-casares">
-                                                    <span>Casares</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-benahavis" type="checkbox"
-                                                    name="location" value="Benahavis" data-parent="all" />
-                                                <label class="cbx" for="location-benahavis">
-                                                    <span>Benahavis</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Málaga Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-malaga-centro" type="checkbox"
-                                                    name="location" value="Málaga Centro" data-parent="Málaga" />
-                                                <label class="cbx" for="location-malaga-centro">
-                                                    <span>Málaga Centro</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-malaga-este" type="checkbox"
-                                                    name="location" value="Málaga Este" data-parent="Málaga Centro" />
-                                                <label class="cbx" for="location-malaga-este">
-                                                    <span>Málaga Este</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-puerto-torre" type="checkbox"
-                                                    name="location" value="Puerto de la Torre"
-                                                    data-parent="Málaga Centro" />
-                                                <label class="cbx" for="location-puerto-torre">
-                                                    <span>Puerto de la Torre</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Marbella Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-puerto-banus" type="checkbox"
-                                                    name="location" value="Puerto Banús" data-parent="Marbella" />
-                                                <label class="cbx" for="location-puerto-banus">
-                                                    <span>Puerto Banús</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-nueva-andalucia" type="checkbox"
-                                                    name="location" value="Nueva Andalucía"
-                                                    data-parent="Puerto Banús" />
-                                                <label class="cbx" for="location-nueva-andalucia">
-                                                    <span>Nueva Andalucía</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-golden-mile" type="checkbox"
-                                                    name="location" value="The Golden Mile"
-                                                    data-parent="Puerto Banús" />
-                                                <label class="cbx" for="location-golden-mile">
-                                                    <span>The Golden Mile</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-sierra-blanca" type="checkbox"
-                                                    name="location" value="Sierra Blanca" data-parent="Puerto Banús" />
-                                                <label class="cbx" for="location-sierra-blanca">
-                                                    <span>Sierra Blanca</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Estepona Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-new-golden-mile" type="checkbox"
-                                                    name="location" value="New Golden Mile" data-parent="Estepona" />
-                                                <label class="cbx" for="location-new-golden-mile">
-                                                    <span>New Golden Mile</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-cancelada" type="checkbox"
-                                                    name="location" value="Cancelada" data-parent="New Golden Mile" />
-                                                <label class="cbx" for="location-cancelada">
-                                                    <span>Cancelada</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-atalaya" type="checkbox"
-                                                    name="location" value="Atalaya" data-parent="New Golden Mile" />
-                                                <label class="cbx" for="location-atalaya">
-                                                    <span>Atalaya</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Fuengirola Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-los-boliches" type="checkbox"
-                                                    name="location" value="Los Boliches" data-parent="Fuengirola" />
-                                                <label class="cbx" for="location-los-boliches">
-                                                    <span>Los Boliches</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-carib-playa" type="checkbox"
-                                                    name="location" value="Carib Playa" data-parent="Los Boliches" />
-                                                <label class="cbx" for="location-carib-playa">
-                                                    <span>Carib Playa</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Mijas Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-mijas-costa" type="checkbox"
-                                                    name="location" value="Mijas Costa" data-parent="Mijas" />
-                                                <label class="cbx" for="location-mijas-costa">
-                                                    <span>Mijas Costa</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-la-cala" type="checkbox"
-                                                    name="location" value="La Cala de Mijas"
-                                                    data-parent="Mijas Costa" />
-                                                <label class="cbx" for="location-la-cala">
-                                                    <span>La Cala de Mijas</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-calahonda" type="checkbox"
-                                                    name="location" value="Calahonda" data-parent="Mijas Costa" />
-                                                <label class="cbx" for="location-calahonda">
-                                                    <span>Calahonda</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Benalmadena Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-benalmadena-costa" type="checkbox"
-                                                    name="location" value="Benalmadena Costa"
-                                                    data-parent="Benalmadena" />
-                                                <label class="cbx" for="location-benalmadena-costa">
-                                                    <span>Benalmadena Costa</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-arroyo-miel" type="checkbox"
-                                                    name="location" value="Arroyo de la Miel"
-                                                    data-parent="Benalmadena Costa" />
-                                                <label class="cbx" for="location-arroyo-miel">
-                                                    <span>Arroyo de la Miel</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Torremolinos Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-torremolinos-centro" type="checkbox"
-                                                    name="location" value="Torremolinos Centro"
-                                                    data-parent="Torremolinos" />
-                                                <label class="cbx" for="location-torremolinos-centro">
-                                                    <span>Torremolinos Centro</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-carihuela" type="checkbox"
-                                                    name="location" value="La Carihuela"
-                                                    data-parent="Torremolinos Centro" />
-                                                <label class="cbx" for="location-carihuela">
-                                                    <span>La Carihuela</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- Sotogrande Sub-locations -->
-                                    <div class="option-group">
-                                        <div class="group-header">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-sotogrande-costa" type="checkbox"
-                                                    name="location" value="Sotogrande Costa" data-parent="Sotogrande" />
-                                                <label class="cbx" for="location-sotogrande-costa">
-                                                    <span>Sotogrande Costa</span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="group-items">
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-sotogrande-marina" type="checkbox"
-                                                    name="location" value="Sotogrande Marina"
-                                                    data-parent="Sotogrande Costa" />
-                                                <label class="cbx" for="location-sotogrande-marina">
-                                                    <span>Sotogrande Marina</span>
-                                                </label>
-                                            </div>
-                                            <div class="checkbox-wrapper-4">
-                                                <input class="inp-cbx" id="location-sotogrande-playa" type="checkbox"
-                                                    name="location" value="Sotogrande Playa"
-                                                    data-parent="Sotogrande Costa" />
-                                                <label class="cbx" for="location-sotogrande-playa">
-                                                    <span>Sotogrande Playa</span>
-                                                </label>
-                                            </div>
+                                            <!-- Individual locations as separate options -->
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-los-barrios" type="checkbox" name="location" value="Los Barrios" data-parent="all" /><label class="cbx" for="location-los-barrios"><span>Los Barrios</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-algeciras" type="checkbox" name="location" value="Algeciras" data-parent="all" /><label class="cbx" for="location-algeciras"><span>Algeciras</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-roque" type="checkbox" name="location" value="San Roque" data-parent="all" /><label class="cbx" for="location-san-roque"><span>San Roque</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-la-linea" type="checkbox" name="location" value="La Línea" data-parent="all" /><label class="cbx" for="location-la-linea"><span>La Línea</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-la-alcaidesa" type="checkbox" name="location" value="La Alcaidesa" data-parent="all" /><label class="cbx" for="location-la-alcaidesa"><span>La Alcaidesa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-roque-club" type="checkbox" name="location" value="San Roque Club" data-parent="all" /><label class="cbx" for="location-san-roque-club"><span>San Roque Club</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sotogrande" type="checkbox" name="location" value="Sotogrande" data-parent="all" /><label class="cbx" for="location-sotogrande"><span>Sotogrande</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sotogrande-alto" type="checkbox" name="location" value="Sotogrande Alto" data-parent="all" /><label class="cbx" for="location-sotogrande-alto"><span>Sotogrande Alto</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sotogrande-costa" type="checkbox" name="location" value="Sotogrande Costa" data-parent="all" /><label class="cbx" for="location-sotogrande-costa"><span>Sotogrande Costa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sotogrande-marina" type="checkbox" name="location" value="Sotogrande Marina" data-parent="all" /><label class="cbx" for="location-sotogrande-marina"><span>Sotogrande Marina</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sotogrande-puerto" type="checkbox" name="location" value="Sotogrande Puerto" data-parent="all" /><label class="cbx" for="location-sotogrande-puerto"><span>Sotogrande Puerto</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-guadiaro" type="checkbox" name="location" value="Guadiaro" data-parent="all" /><label class="cbx" for="location-guadiaro"><span>Guadiaro</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-torreguadiaro" type="checkbox" name="location" value="Torreguadiaro" data-parent="all" /><label class="cbx" for="location-torreguadiaro"><span>Torreguadiaro</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-pueblo-nuevo-de-guadiaro" type="checkbox" name="location" value="Pueblo Nuevo de Guadiaro" data-parent="all" /><label class="cbx" for="location-pueblo-nuevo-de-guadiaro"><span>Pueblo Nuevo de Guadiaro</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-enrique" type="checkbox" name="location" value="San Enrique" data-parent="all" /><label class="cbx" for="location-san-enrique"><span>San Enrique</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-martin-de-tesorillo" type="checkbox" name="location" value="San Martín de Tesorillo" data-parent="all" /><label class="cbx" for="location-san-martin-de-tesorillo"><span>San Martín de Tesorillo</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-diego" type="checkbox" name="location" value="San Diego" data-parent="all" /><label class="cbx" for="location-san-diego"><span>San Diego</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-punta-chullera" type="checkbox" name="location" value="Punta Chullera" data-parent="all" /><label class="cbx" for="location-punta-chullera"><span>Punta Chullera</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-manilva" type="checkbox" name="location" value="Manilva" data-parent="all" /><label class="cbx" for="location-manilva"><span>Manilva</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sabinillas" type="checkbox" name="location" value="Sabinillas" data-parent="all" /><label class="cbx" for="location-sabinillas"><span>Sabinillas</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-duquesa" type="checkbox" name="location" value="Duquesa" data-parent="all" /><label class="cbx" for="location-duquesa"><span>Duquesa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-casares" type="checkbox" name="location" value="Casares" data-parent="all" /><label class="cbx" for="location-casares"><span>Casares</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-casares-costa" type="checkbox" name="location" value="Casares Costa" data-parent="all" /><label class="cbx" for="location-casares-costa"><span>Casares Costa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-estepona" type="checkbox" name="location" value="Estepona" data-parent="all" /><label class="cbx" for="location-estepona"><span>Estepona</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-cancelada" type="checkbox" name="location" value="Cancelada" data-parent="all" /><label class="cbx" for="location-cancelada"><span>Cancelada</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-selwo" type="checkbox" name="location" value="Selwo" data-parent="all" /><label class="cbx" for="location-selwo"><span>Selwo</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-new-golden-mile" type="checkbox" name="location" value="New Golden Mile" data-parent="all" /><label class="cbx" for="location-new-golden-mile"><span>New Golden Mile</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-benahavis" type="checkbox" name="location" value="Benahavis" data-parent="all" /><label class="cbx" for="location-benahavis"><span>Benahavis</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-marbella" type="checkbox" name="location" value="Marbella" data-parent="all" /><label class="cbx" for="location-marbella"><span>Marbella</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-san-pedro" type="checkbox" name="location" value="San Pedro" data-parent="all" /><label class="cbx" for="location-san-pedro"><span>San Pedro</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-puerto-banus" type="checkbox" name="location" value="Puerto Banus" data-parent="all" /><label class="cbx" for="location-puerto-banus"><span>Puerto Banus</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-nueva-andalucia" type="checkbox" name="location" value="Nueva Andalucia" data-parent="all" /><label class="cbx" for="location-nueva-andalucia"><span>Nueva Andalucia</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-aloha" type="checkbox" name="location" value="Aloha" data-parent="all" /><label class="cbx" for="location-aloha"><span>Aloha</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-las-brisas" type="checkbox" name="location" value="Las Brisas" data-parent="all" /><label class="cbx" for="location-las-brisas"><span>Las Brisas</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-los-naranjos" type="checkbox" name="location" value="Los Naranjos" data-parent="all" /><label class="cbx" for="location-los-naranjos"><span>Los Naranjos</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-golden-mile" type="checkbox" name="location" value="Golden Mile" data-parent="all" /><label class="cbx" for="location-golden-mile"><span>Golden Mile</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-sierra-blanca" type="checkbox" name="location" value="Sierra Blanca" data-parent="all" /><label class="cbx" for="location-sierra-blanca"><span>Sierra Blanca</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-nagueles" type="checkbox" name="location" value="Nagueles" data-parent="all" /><label class="cbx" for="location-nagueles"><span>Nagueles</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-marbella-east" type="checkbox" name="location" value="Marbella East" data-parent="all" /><label class="cbx" for="location-marbella-east"><span>Marbella East</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-cabopino" type="checkbox" name="location" value="Cabopino" data-parent="all" /><label class="cbx" for="location-cabopino"><span>Cabopino</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-elviria" type="checkbox" name="location" value="Elviria" data-parent="all" /><label class="cbx" for="location-elviria"><span>Elviria</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-las-chapas" type="checkbox" name="location" value="Las Chapas" data-parent="all" /><label class="cbx" for="location-las-chapas"><span>Las Chapas</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-costabella" type="checkbox" name="location" value="Costabella" data-parent="all" /><label class="cbx" for="location-costabella"><span>Costabella</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-el-rosario" type="checkbox" name="location" value="El Rosario" data-parent="all" /><label class="cbx" for="location-el-rosario"><span>El Rosario</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-elviria-hills" type="checkbox" name="location" value="Elviria Hills" data-parent="all" /><label class="cbx" for="location-elviria-hills"><span>Elviria Hills</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-la-mairena" type="checkbox" name="location" value="La Mairena" data-parent="all" /><label class="cbx" for="location-la-mairena"><span>La Mairena</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-ojén" type="checkbox" name="location" value="Ojén" data-parent="all" /><label class="cbx" for="location-ojén"><span>Ojén</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-mijas" type="checkbox" name="location" value="Mijas" data-parent="all" /><label class="cbx" for="location-mijas"><span>Mijas</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-mijas-costa" type="checkbox" name="location" value="Mijas Costa" data-parent="all" /><label class="cbx" for="location-mijas-costa"><span>Mijas Costa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-mijas-pueblo" type="checkbox" name="location" value="Mijas Pueblo" data-parent="all" /><label class="cbx" for="location-mijas-pueblo"><span>Mijas Pueblo</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-la-cala" type="checkbox" name="location" value="La Cala" data-parent="all" /><label class="cbx" for="location-la-cala"><span>La Cala</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-la-cala-de-mijas" type="checkbox" name="location" value="La Cala de Mijas" data-parent="all" /><label class="cbx" for="location-la-cala-de-mijas"><span>La Cala de Mijas</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-riviera-del-sol" type="checkbox" name="location" value="Riviera del Sol" data-parent="all" /><label class="cbx" for="location-riviera-del-sol"><span>Riviera del Sol</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-calahonda" type="checkbox" name="location" value="Calahonda" data-parent="all" /><label class="cbx" for="location-calahonda"><span>Calahonda</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-fuengirola" type="checkbox" name="location" value="Fuengirola" data-parent="all" /><label class="cbx" for="location-fuengirola"><span>Fuengirola</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-torreblanca" type="checkbox" name="location" value="Torreblanca" data-parent="all" /><label class="cbx" for="location-torreblanca"><span>Torreblanca</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-los-boliches" type="checkbox" name="location" value="Los Boliches" data-parent="all" /><label class="cbx" for="location-los-boliches"><span>Los Boliches</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-torremuelle" type="checkbox" name="location" value="Torremuelle" data-parent="all" /><label class="cbx" for="location-torremuelle"><span>Torremuelle</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-benalmadena" type="checkbox" name="location" value="Benalmadena" data-parent="all" /><label class="cbx" for="location-benalmadena"><span>Benalmadena</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-benalmadena-costa" type="checkbox" name="location" value="Benalmadena Costa" data-parent="all" /><label class="cbx" for="location-benalmadena-costa"><span>Benalmadena Costa</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-arroyo-de-la-miel" type="checkbox" name="location" value="Arroyo de la Miel" data-parent="all" /><label class="cbx" for="location-arroyo-de-la-miel"><span>Arroyo de la Miel</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-torremolinos" type="checkbox" name="location" value="Torremolinos" data-parent="all" /><label class="cbx" for="location-torremolinos"><span>Torremolinos</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-playamar" type="checkbox" name="location" value="Playamar" data-parent="all" /><label class="cbx" for="location-playamar"><span>Playamar</span></label></div>
+                                            <div class="checkbox-wrapper-4"><input class="inp-cbx" id="location-malaga" type="checkbox" name="location" value="Malaga" data-parent="all" /><label class="cbx" for="location-malaga"><span>Malaga</span></label></div>
                                         </div>
                                     </div>
                                 </div>
@@ -3737,7 +3556,7 @@ get_header();
             window.searchByMap = new SearchByMap({
                 mapId: 'map',
                 defaultLocation: [36.7213, -4.4217], // Costa del Sol default
-                defaultZoom: 10,
+                defaultZoom: 13,
                 config: window.propertySearchConfig
             });
 

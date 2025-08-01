@@ -107,11 +107,58 @@ function create_property_tabbed_fields() {
                 'type' => 'select',
                 'required' => 0,
                 'choices' => [
-                    'Málaga' => 'Málaga',
+                    'Álava' => 'Álava',
+                    'Albacete' => 'Albacete',
                     'Alicante' => 'Alicante',
+                    'Almería' => 'Almería',
+                    'Asturias' => 'Asturias',
+                    'Ávila' => 'Ávila',
+                    'Badajoz' => 'Badajoz',
                     'Barcelona' => 'Barcelona',
+                    'Burgos' => 'Burgos',
+                    'Cáceres' => 'Cáceres',
+                    'Cádiz' => 'Cádiz',
+                    'Cantabria' => 'Cantabria',
+                    'Castellón' => 'Castellón',
+                    'Ceuta' => 'Ceuta',
+                    'Ciudad Real' => 'Ciudad Real',
+                    'Córdoba' => 'Córdoba',
+                    'Cuenca' => 'Cuenca',
+                    'Girona' => 'Girona',
+                    'Granada' => 'Granada',
+                    'Guadalajara' => 'Guadalajara',
+                    'Guipúzcoa' => 'Guipúzcoa',
+                    'Huelva' => 'Huelva',
+                    'Huesca' => 'Huesca',
+                    'Islas Baleares' => 'Islas Baleares',
+                    'Jaén' => 'Jaén',
+                    'La Coruña' => 'La Coruña',
+                    'La Rioja' => 'La Rioja',
+                    'Las Palmas' => 'Las Palmas',
+                    'León' => 'León',
+                    'Lérida' => 'Lérida',
+                    'Lugo' => 'Lugo',
                     'Madrid' => 'Madrid',
-                    'Valencia' => 'Valencia'
+                    'Málaga' => 'Málaga',
+                    'Melilla' => 'Melilla',
+                    'Murcia' => 'Murcia',
+                    'Navarra' => 'Navarra',
+                    'Orense' => 'Orense',
+                    'Palencia' => 'Palencia',
+                    'Pontevedra' => 'Pontevedra',
+                    'Salamanca' => 'Salamanca',
+                    'Santa Cruz de Tenerife' => 'Santa Cruz de Tenerife',
+                    'Segovia' => 'Segovia',
+                    'Sevilla' => 'Sevilla',
+                    'Soria' => 'Soria',
+                    'Tarragona' => 'Tarragona',
+                    'Teruel' => 'Teruel',
+                    'Toledo' => 'Toledo',
+                    'Valencia' => 'Valencia',
+                    'Valladolid' => 'Valladolid',
+                    'Vizcaya' => 'Vizcaya',
+                    'Zamora' => 'Zamora',
+                    'Zaragoza' => 'Zaragoza'
                 ],
                 'wrapper' => ['width' => '50%']
             ],
@@ -119,9 +166,90 @@ function create_property_tabbed_fields() {
                 'key' => 'field_location',
                 'label' => 'Location',
                 'name' => 'location',
-                'type' => 'text',
+                'type' => 'select',
                 'required' => 0,
-                'placeholder' => 'e.g., Marbella, Estepona',
+                'choices' => [
+                    'Marbella' => 'Marbella',
+                    'Estepona' => 'Estepona',
+                    'Benahavís' => 'Benahavís',
+                    'Fuengirola' => 'Fuengirola',
+                    'Mijas' => 'Mijas',
+                    'Torremolinos' => 'Torremolinos',
+                    'Nerja' => 'Nerja',
+                    'Frigiliana' => 'Frigiliana',
+                    'Torrox' => 'Torrox',
+                    'Vélez-Málaga' => 'Vélez-Málaga',
+                    'Rincón de la Victoria' => 'Rincón de la Victoria',
+                    'Málaga' => 'Málaga',
+                    'Casares' => 'Casares',
+                    'Manilva' => 'Manilva',
+                    'San Pedro de Alcántara' => 'San Pedro de Alcántara',
+                    'Puerto Banús' => 'Puerto Banús',
+                    'Nueva Andalucía' => 'Nueva Andalucía',
+                    'Las Chapas' => 'Las Chapas',
+                    'Elviria' => 'Elviria',
+                    'Calahonda' => 'Calahonda',
+                    'Cabopino' => 'Cabopino',
+                    'La Duquesa' => 'La Duquesa',
+                    'Sotogrande' => 'Sotogrande',
+                    'La Reserva' => 'La Reserva',
+                    'Los Monteros' => 'Los Monteros',
+                    'El Paraíso' => 'El Paraíso',
+                    'Guadalmina' => 'Guadalmina',
+                    'San Roque' => 'San Roque',
+                    'La Línea' => 'La Línea',
+                    'Algeciras' => 'Algeciras',
+                    'Tarifa' => 'Tarifa',
+                    'Conil' => 'Conil',
+                    'Chiclana' => 'Chiclana',
+                    'Cádiz' => 'Cádiz',
+                    'Jerez' => 'Jerez',
+                    'Rota' => 'Rota',
+                    'El Puerto de Santa María' => 'El Puerto de Santa María',
+                    'Chipiona' => 'Chipiona',
+                    'Sanlúcar de Barrameda' => 'Sanlúcar de Barrameda',
+                    'Arcos de la Frontera' => 'Arcos de la Frontera',
+                    'Vejer de la Frontera' => 'Vejer de la Frontera',
+                    'Barbate' => 'Barbate',
+                    'Zahara de los Atunes' => 'Zahara de los Atunes',
+                    'Los Caños de Meca' => 'Los Caños de Meca',
+                    'Bolonia' => 'Bolonia',
+                    'La Barrosa' => 'La Barrosa',
+                    'Nueva Umbría' => 'Nueva Umbría',
+                    'Isla Cristina' => 'Isla Cristina',
+                    'Ayamonte' => 'Ayamonte',
+                    'Punta Umbría' => 'Punta Umbría',
+                    'Huelva' => 'Huelva',
+                    'Mazagón' => 'Mazagón',
+                    'Matalascañas' => 'Matalascañas',
+                    'Doñana' => 'Doñana',
+                    'El Rocío' => 'El Rocío',
+                    'Almonte' => 'Almonte',
+                    'Palos de la Frontera' => 'Palos de la Frontera',
+                    'Moguer' => 'Moguer',
+                    'Lepe' => 'Lepe',
+                    'Cartaya' => 'Cartaya',
+                    'Punta del Moral' => 'Punta del Moral',
+                    'Isla Canela' => 'Isla Canela',
+                    'Punta del Sebo' => 'Punta del Sebo',
+                    'La Antilla' => 'La Antilla',
+                    'El Portil' => 'El Portil',
+                    'Punta Umbría' => 'Punta Umbría',
+                    'Mazagón' => 'Mazagón',
+                    'Matalascañas' => 'Matalascañas',
+                    'Doñana' => 'Doñana',
+                    'El Rocío' => 'El Rocío',
+                    'Almonte' => 'Almonte',
+                    'Palos de la Frontera' => 'Palos de la Frontera',
+                    'Moguer' => 'Moguer',
+                    'Lepe' => 'Lepe',
+                    'Cartaya' => 'Cartaya',
+                    'Punta del Moral' => 'Punta del Moral',
+                    'Isla Canela' => 'Isla Canela',
+                    'Punta del Sebo' => 'Punta del Sebo',
+                    'La Antilla' => 'La Antilla',
+                    'El Portil' => 'El Portil'
+                ],
                 'wrapper' => ['width' => '50%']
             ],
             [
@@ -214,6 +342,55 @@ function create_property_tabbed_fields() {
                 ],
                 'wrapper' => ['width' => '50%']
             ],
+            [
+                'key' => 'field_dimensions',
+                'label' => 'Dimensions',
+                'name' => 'dimensions',
+                'type' => 'text',
+                'placeholder' => 'e.g., 10m x 15m',
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_agency_ref',
+                'label' => 'Agency Ref',
+                'name' => 'agency_ref',
+                'type' => 'text',
+                'placeholder' => 'Agency reference number',
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_nota_simple',
+                'label' => 'Nota Simple **',
+                'name' => 'nota_simple',
+                'type' => 'file',
+                'instructions' => 'Upload Nota Simple document',
+                'return_format' => 'array',
+                'library' => 'all',
+                'mime_types' => 'pdf,doc,docx',
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_ibi_receipt',
+                'label' => 'IBI Receipt **',
+                'name' => 'ibi_receipt',
+                'type' => 'file',
+                'instructions' => 'Upload IBI Receipt document',
+                'return_format' => 'array',
+                'library' => 'all',
+                'mime_types' => 'pdf,doc,docx',
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_first_occupancy_licence',
+                'label' => 'First Occupancy Licence / AFO',
+                'name' => 'first_occupancy_licence',
+                'type' => 'file',
+                'instructions' => 'Upload First Occupancy Licence or AFO document',
+                'return_format' => 'array',
+                'library' => 'all',
+                'mime_types' => 'pdf,doc,docx',
+                'wrapper' => ['width' => '100%']
+            ],
 
             // Tab: Pricing
             [
@@ -234,6 +411,24 @@ function create_property_tabbed_fields() {
                 'wrapper' => ['width' => '100%']
             ],
             [
+                'key' => 'field_sale_price_type',
+                'label' => 'Sale Price Type',
+                'name' => 'sale_price_type',
+                'type' => 'select',
+                'choices' => [
+                    'fixed_price' => 'Fixed Price',
+                    'price_min' => 'Price Min.',
+                    'price_range' => 'Price Range'
+                ],
+                'default_value' => 'fixed_price',
+                'conditional_logic' => [[[
+                    'field' => 'field_for_sale',
+                    'operator' => '==',
+                    'value' => '1'
+                ]]],
+                'wrapper' => ['width' => '50%']
+            ],
+            [
                 'key' => 'field_sale_price',
                 'label' => 'Sale Price (€)',
                 'name' => 'sale_price',
@@ -243,6 +438,32 @@ function create_property_tabbed_fields() {
                     'field' => 'field_for_sale',
                     'operator' => '==',
                     'value' => '1'
+                ]]],
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_sale_price_from',
+                'label' => 'Sale Price From (€)',
+                'name' => 'sale_price_from',
+                'type' => 'number',
+                'min' => 0,
+                'conditional_logic' => [[[
+                    'field' => 'field_sale_price_type',
+                    'operator' => '==',
+                    'value' => 'price_range'
+                ]]],
+                'wrapper' => ['width' => '50%']
+            ],
+            [
+                'key' => 'field_sale_price_to',
+                'label' => 'Sale Price To (€)',
+                'name' => 'sale_price_to',
+                'type' => 'number',
+                'min' => 0,
+                'conditional_logic' => [[[
+                    'field' => 'field_sale_price_type',
+                    'operator' => '==',
+                    'value' => 'price_range'
                 ]]],
                 'wrapper' => ['width' => '50%']
             ],
@@ -274,20 +495,20 @@ function create_property_tabbed_fields() {
                 'wrapper' => ['width' => '33%']
             ],
             [
-                'key' => 'field_community_fees',
-                'label' => 'Community Fees (€/month)',
-                'name' => 'community_fees',
+                'key' => 'field_garbage_tax',
+                'label' => 'Garbage Tax (€/year)',
+                'name' => 'garbage_tax',
                 'type' => 'number',
                 'min' => 0,
                 'wrapper' => ['width' => '33%']
             ],
             [
-                'key' => 'field_ibi_fees',
-                'label' => 'IBI Fees (€/year)',
-                'name' => 'ibi_fees',
-                'type' => 'number',
-                'min' => 0,
-                'wrapper' => ['width' => '33%']
+                'key' => 'field_pricing_notes',
+                'label' => 'Pricing Notes',
+                'name' => 'pricing_notes',
+                'type' => 'textarea',
+                'rows' => 3,
+                'wrapper' => ['width' => '100%']
             ],
 
             // Tab: Features
@@ -300,31 +521,60 @@ function create_property_tabbed_fields() {
                 'endpoint' => 0
             ],
             [
-                'key' => 'field_quick_features',
-                'label' => 'Quick Features',
-                'name' => 'quick_features',
+                'key' => 'field_setting',
+                'label' => 'Setting',
+                'name' => 'setting',
                 'type' => 'checkbox',
-                'instructions' => 'Select the most important features for quick filtering',
                 'choices' => [
-                    'frontline_beach' => 'Frontline Beach',
+                    'beachfront' => 'Beachfront',
                     'frontline_golf' => 'Frontline Golf',
-                    'sea_views' => 'Sea Views',
-                    'pool' => 'Swimming Pool',
-                    'garage' => 'Garage/Parking',
-                    'furnished' => 'Furnished',
-                    'new_construction' => 'New Construction',
-                    'renovation_required' => 'Renovation Required',
-                    'investment' => 'Investment Property',
-                    'luxury' => 'Luxury Property'
+                    'town' => 'Town',
+                    'suburban' => 'Suburban',
+                    'country' => 'Country',
+                    'commercial_area' => 'Commercial Area',
+                    'beachside' => 'Beachside',
+                    'port' => 'Port',
+                    'village' => 'Village',
+                    'mountain_pueblo' => 'Mountain Pueblo',
+                    'close_to_golf' => 'Close To Golf',
+                    'close_to_port' => 'Close To Port',
+                    'close_to_shops' => 'Close To Shops',
+                    'close_to_sea' => 'Close To Sea',
+                    'close_to_town' => 'Close To Town',
+                    'close_to_schools' => 'Close To Schools',
+                    'close_to_skiing' => 'Close To Skiing',
+                    'close_to_forest' => 'Close To Forest',
+                    'marina' => 'Marina',
+                    'close_to_marina' => 'Close To Marina',
+                    'urbanisation' => 'Urbanisation',
+                    'front_line_beach_complex' => 'Front Line Beach Complex'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_orientation',
+                'label' => 'Orientation',
+                'name' => 'orientation',
+                'type' => 'checkbox',
+                'choices' => [
+                    'north' => 'North',
+                    'north_east' => 'North East',
+                    'east' => 'East',
+                    'south_east' => 'South East',
+                    'south' => 'South',
+                    'south_west' => 'South West',
+                    'west' => 'West',
+                    'north_west' => 'North West'
                 ],
                 'layout' => 'horizontal',
                 'wrapper' => ['width' => '100%']
             ],
             [
                 'key' => 'field_condition',
-                'label' => 'Property Condition',
+                'label' => 'Condition',
                 'name' => 'condition',
-                'type' => 'radio',
+                'type' => 'checkbox',
                 'choices' => [
                     'excellent' => 'Excellent',
                     'good' => 'Good',
@@ -339,20 +589,225 @@ function create_property_tabbed_fields() {
                 'wrapper' => ['width' => '100%']
             ],
             [
+                'key' => 'field_pool',
+                'label' => 'Pool',
+                'name' => 'pool',
+                'type' => 'checkbox',
+                'choices' => [
+                    'communal' => 'Communal',
+                    'private' => 'Private',
+                    'indoor' => 'Indoor',
+                    'heated' => 'Heated',
+                    'room_for_pool' => 'Room For Pool',
+                    'childrens_pool' => 'Children`s Pool'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_climate_control',
+                'label' => 'Climate Control',
+                'name' => 'climate_control',
+                'type' => 'checkbox',
+                'choices' => [
+                    'air_conditioning' => 'Air Conditioning',
+                    'pre_installed_ac' => 'Pre Installed A/C',
+                    'hot_ac' => 'Hot A/C',
+                    'cold_ac' => 'Cold A/C',
+                    'central_heating' => 'Central Heating',
+                    'fireplace' => 'Fireplace',
+                    'uf_heating' => 'U/F Heating',
+                    'ufh_bathrooms' => 'U/F/H Bathrooms'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
                 'key' => 'field_views',
                 'label' => 'Views',
                 'name' => 'views',
                 'type' => 'checkbox',
                 'choices' => [
-                    'sea' => 'Sea View',
-                    'mountain' => 'Mountain View',
-                    'golf' => 'Golf View',
-                    'beach' => 'Beach View',
-                    'port' => 'Port View',
-                    'country' => 'Country View',
-                    'panoramic' => 'Panoramic View',
-                    'garden' => 'Garden View',
-                    'pool' => 'Pool View'
+                    'sea' => 'Sea',
+                    'mountain' => 'Mountain',
+                    'golf' => 'Golf',
+                    'beach' => 'Beach',
+                    'port' => 'Port',
+                    'country' => 'Country',
+                    'panoramic' => 'Panoramic',
+                    'garden' => 'Garden',
+                    'pool' => 'Pool',
+                    'courtyard' => 'Courtyard',
+                    'lake' => 'Lake',
+                    'urban' => 'Urban',
+                    'ski' => 'Ski',
+                    'forest' => 'Forest',
+                    'street' => 'Street'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_features',
+                'label' => 'Features',
+                'name' => 'features',
+                'type' => 'checkbox',
+                'choices' => [
+                    'covered_terrace' => 'Covered Terrace',
+                    'lift' => 'Lift',
+                    'fitted_wardrobes' => 'Fitted Wardrobes',
+                    'near_transport' => 'Near Transport',
+                    'private_terrace' => 'Private Terrace',
+                    'solarium' => 'Solarium',
+                    'satellite_tv' => 'Satellite TV',
+                    'wifi' => 'WiFi',
+                    'gym' => 'Gym',
+                    'sauna' => 'Sauna',
+                    'games_room' => 'Games Room',
+                    'paddle_tennis' => 'Paddle Tennis',
+                    'tennis_court' => 'Tennis Court',
+                    'guest_apartment' => 'Guest Apartment',
+                    'guest_house' => 'Guest House',
+                    'storage_room' => 'Storage Room',
+                    'utility_room' => 'Utility Room',
+                    'ensuite_bathroom' => 'Ensuite Bathroom',
+                    'wood_flooring' => 'Wood Flooring',
+                    'access_reduced_mobility' => 'Access for people with reduced mobility',
+                    'marble_flooring' => 'Marble Flooring',
+                    'jacuzzi' => 'Jacuzzi',
+                    'bar' => 'Bar',
+                    'barbeque' => 'Barbeque',
+                    'double_glazing' => 'Double Glazing',
+                    'domotics' => 'Domotics',
+                    '24_hour_reception' => '24 Hour Reception',
+                    'restaurant_on_site' => 'Restaurant On Site',
+                    'car_hire_facility' => 'Car Hire Facility',
+                    'courtesy_bus' => 'Courtesy Bus',
+                    'day_care' => 'Day Care',
+                    'near_mosque' => 'Near Mosque',
+                    'staff_accommodation' => 'Staff Accommodation',
+                    'stables' => 'Stables',
+                    'near_church' => 'Near Church',
+                    'basement' => 'Basement',
+                    'fiber_optic' => 'Fiber Optic'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_furniture',
+                'label' => 'Furniture',
+                'name' => 'furniture',
+                'type' => 'checkbox',
+                'choices' => [
+                    'fully_furnished' => 'Fully Furnished',
+                    'part_furnished' => 'Part Furnished',
+                    'not_furnished' => 'Not Furnished',
+                    'optional' => 'Optional'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_kitchen',
+                'label' => 'Kitchen',
+                'name' => 'kitchen',
+                'type' => 'checkbox',
+                'choices' => [
+                    'fully_fitted' => 'Fully Fitted',
+                    'partially_fitted' => 'Partially Fitted',
+                    'not_fitted' => 'Not Fitted',
+                    'kitchen_lounge' => 'Kitchen-Lounge'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_garden',
+                'label' => 'Garden',
+                'name' => 'garden',
+                'type' => 'checkbox',
+                'choices' => [
+                    'communal' => 'Communal',
+                    'private' => 'Private',
+                    'landscaped' => 'Landscaped',
+                    'easy_maintenance' => 'Easy Maintenance'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_security',
+                'label' => 'Security',
+                'name' => 'security',
+                'type' => 'checkbox',
+                'choices' => [
+                    'gated_complex' => 'Gated Complex',
+                    'electric_blinds' => 'Electric Blinds',
+                    'entry_phone' => 'Entry Phone',
+                    'alarm_system' => 'Alarm System',
+                    '24_hour_security' => '24 Hour Security',
+                    'safe' => 'Safe'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_parking',
+                'label' => 'Parking',
+                'name' => 'parking',
+                'type' => 'checkbox',
+                'choices' => [
+                    'underground' => 'Underground',
+                    'garage' => 'Garage',
+                    'covered' => 'Covered',
+                    'open' => 'Open',
+                    'street' => 'Street',
+                    'more_than_one' => 'More Than One',
+                    'communal' => 'Communal',
+                    'private' => 'Private',
+                    'ev_charge_point' => 'EV charge point'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_utilities',
+                'label' => 'Utilities',
+                'name' => 'utilities',
+                'type' => 'checkbox',
+                'choices' => [
+                    'electricity' => 'Electricity',
+                    'drinkable_water' => 'Drinkable Water',
+                    'telephone' => 'Telephone',
+                    'gas' => 'Gas',
+                    'photovoltaic_solar_panels' => 'Photovoltaic solar panels',
+                    'solar_water_heating' => 'Solar water heating'
+                ],
+                'layout' => 'horizontal',
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_category',
+                'label' => 'Category',
+                'name' => 'category',
+                'type' => 'checkbox',
+                'choices' => [
+                    'bargain' => 'Bargain',
+                    'beachfront' => 'Beachfront',
+                    'cheap' => 'Cheap',
+                    'distressed' => 'Distressed',
+                    'golf' => 'Golf',
+                    'holiday_homes' => 'Holiday Homes',
+                    'investment' => 'Investment',
+                    'luxury' => 'Luxury',
+                    'off_plan' => 'Off Plan',
+                    'reduced' => 'Reduced',
+                    'repossession' => 'Repossession',
+                    'resale' => 'Resale',
+                    'with_planning_permission' => 'With Planning Permission',
+                    'contemporary' => 'Contemporary',
+                    'new_development' => 'New Development'
                 ],
                 'layout' => 'horizontal',
                 'wrapper' => ['width' => '100%']
@@ -429,6 +884,78 @@ function create_property_tabbed_fields() {
                 'type' => 'url',
                 'placeholder' => 'https://youtube.com/watch?v=...',
                 'wrapper' => ['width' => '50%']
+            ],
+
+            // Tab: Documents
+            [
+                'key' => 'field_tab_documents',
+                'label' => 'Documents',
+                'name' => '',
+                'type' => 'tab',
+                'placement' => 'top',
+                'endpoint' => 0
+            ],
+            [
+                'key' => 'field_documents',
+                'label' => 'Property Documents',
+                'name' => 'documents',
+                'type' => 'repeater',
+                'instructions' => 'Add property documents and certificates',
+                'min' => 0,
+                'max' => 20,
+                'layout' => 'table',
+                'button_label' => 'Add Document',
+                'sub_fields' => [
+                    [
+                        'key' => 'field_document_type',
+                        'label' => 'Document Type',
+                        'name' => 'document_type',
+                        'type' => 'select',
+                        'choices' => [
+                            'nota_simple' => 'Nota Simple',
+                            'ibi_receipt' => 'IBI Receipt',
+                            'first_occupancy_licence' => 'First Occupancy Licence',
+                            'energy_certificate' => 'Energy Certificate',
+                            'floor_plan' => 'Floor Plan',
+                            'title_deeds' => 'Title Deeds',
+                            'community_rules' => 'Community Rules',
+                            'building_licence' => 'Building Licence',
+                            'planning_permission' => 'Planning Permission',
+                            'other' => 'Other'
+                        ],
+                        'required' => 1,
+                        'wrapper' => ['width' => '30%']
+                    ],
+                    [
+                        'key' => 'field_document_name',
+                        'label' => 'Document Name',
+                        'name' => 'document_name',
+                        'type' => 'text',
+                        'required' => 1,
+                        'wrapper' => ['width' => '40%']
+                    ],
+                    [
+                        'key' => 'field_document_file',
+                        'label' => 'Document File',
+                        'name' => 'document_file',
+                        'type' => 'file',
+                        'required' => 1,
+                        'return_format' => 'array',
+                        'library' => 'all',
+                        'mime_types' => 'pdf,doc,docx,jpg,jpeg,png',
+                        'wrapper' => ['width' => '30%']
+                    ]
+                ],
+                'wrapper' => ['width' => '100%']
+            ],
+            [
+                'key' => 'field_documents_notes',
+                'label' => 'Documents Notes',
+                'name' => 'documents_notes',
+                'type' => 'textarea',
+                'rows' => 3,
+                'instructions' => 'Additional notes about documents',
+                'wrapper' => ['width' => '100%']
             ],
 
             // Tab: Address
@@ -554,6 +1081,19 @@ function create_property_tabbed_fields() {
                 'wrapper' => ['width' => '100%']
             ],
             [
+                'key' => 'field_listed_by',
+                'label' => 'Listed by',
+                'name' => 'listed_by',
+                'type' => 'select',
+                'required' => 0,
+                'choices' => [
+                    'ARKADIUSZ@SOPROP7' => 'Arkadiusz Szulc',
+                    'MALGORZATA@SOPROP7' => 'Malgorzata Danilczuk',
+                    'PAWEL@SOPROP7' => 'Pawel Chaladaj'
+                ],
+                'wrapper' => ['width' => '50%']
+            ],
+            [
                 'key' => 'field_private_notes',
                 'label' => 'Private Notes',
                 'name' => 'private_notes',
@@ -570,15 +1110,6 @@ function create_property_tabbed_fields() {
                 'type' => 'tab',
                 'placement' => 'top',
                 'endpoint' => 0
-            ],
-            [
-                'key' => 'field_subtype',
-                'label' => 'SubType',
-                'name' => 'subtype',
-                'type' => 'select',
-                'required' => 0,
-                'choices' => [],
-                'wrapper' => ['width' => '50%']
             ],
             [
                 'key' => 'field_levels',
