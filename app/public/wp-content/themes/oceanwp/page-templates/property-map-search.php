@@ -2213,7 +2213,6 @@ get_header();
             */
             
             // NEW: Only log location changes, don't center map
-            console.log('Map centering on location selection has been disabled - use Search Properties button instead');
         });
     </script>
 

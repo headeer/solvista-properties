@@ -32,12 +32,15 @@ body {
     text-align: center;
 }
 
-.property-title {
-    font-size: 42px;
-    font-weight: 600;
-    color: #2E2118;
-    margin-bottom: 10px;
-    line-height: 1.2;
+.property-details-container .property-header .property-title,
+.property-details-container .property-title-section .property-title {
+    font-family: 'Onest', sans-serif;
+    font-size: 63px;
+    font-weight: 500;
+    line-height: 75.6px;
+    letter-spacing: -0.7px;
+    color: rgb(76, 75, 66);
+    margin: 0 0 20px;
 }
 
 .property-location {
@@ -61,7 +64,7 @@ body {
 .gallery-main {
     position: relative;
     margin-bottom: 20px;
-    border-radius: 8px;
+    border-radius: 2px;
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
 }
@@ -114,12 +117,15 @@ body {
 .property-sidebar {
 }
 
-.section-title {
-    font-size: 24px;
-    font-weight: 600;
-    color: #2E2118;
-    margin-bottom: 20px;
-    padding-bottom: 10px;
+.property-details-container .section-title {
+    font-family: 'Onest', sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 33.8px;
+    letter-spacing: -0.2px;
+    color: rgb(76, 75, 66);
+    margin: 0 0 20px;
+    text-align: justify;
 }
 
 .property-description {
@@ -377,7 +383,8 @@ body {
         padding: 15px;
     }
     
-    .property-title {
+    .property-details-container .property-header .property-title,
+    .property-details-container .property-title-section .property-title {
         font-size: 28px;
     }
     
@@ -411,7 +418,8 @@ body {
         grid-template-columns: 1fr;
     }
     
-    .property-title {
+    .property-details-container .property-header .property-title,
+    .property-details-container .property-title-section .property-title {
         font-size: 24px;
     }
     

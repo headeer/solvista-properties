@@ -441,7 +441,7 @@ final class OCEANWP_Theme_Class
 	{
 		global $pagenow;
 		if ('nav-menus.php' === $pagenow) {
-			wp_enqueue_style('oceanwp-menus', OCEANWP_INC_DIR_URI . 'walker/assets/menus.css', false, OCEANWP_THEME_VERSION);
+            wp_enqueue_style('oceanwp-menus', OCEANWP_INC_DIR_URI . 'walker/assets/menus.css', array(), OCEANWP_THEME_VERSION);
 		}
 	}
 
@@ -463,34 +463,34 @@ final class OCEANWP_Theme_Class
 
 		// Enqueue font awesome style.
 		if (get_theme_mod('ocean_performance_fontawesome', 'enabled') === 'enabled') {
-			wp_enqueue_style('font-awesome', OCEANWP_THEME_URI . '/assets/fonts/fontawesome/css/all.min.css', false, '6.7.2');
+            wp_enqueue_style('font-awesome', OCEANWP_THEME_URI . '/assets/fonts/fontawesome/css/all.min.css', array(), '6.7.2');
 		}
 
 		// Enqueue simple line icons style.
 		if (get_theme_mod('ocean_performance_simple_line_icons', 'enabled') === 'enabled') {
-			wp_enqueue_style('simple-line-icons', $dir . 'third/simple-line-icons.min.css', false, '2.4.0');
+            wp_enqueue_style('simple-line-icons', $dir . 'third/simple-line-icons.min.css', array(), '2.4.0');
 		}
 
 		// Enqueue Main style.
-		wp_enqueue_style('oceanwp-style', $dir . 'style.min.css', false, $theme_version);
+        wp_enqueue_style('oceanwp-style', $dir . 'style.min.css', array(), $theme_version);
 
 		// Blog Header styles.
 		if (
 			'default' !== get_theme_mod('oceanwp_single_post_header_style', 'default')
 			&& is_single() && 'post' === get_post_type()
 		) {
-			wp_enqueue_style('oceanwp-blog-headers', $dir . 'blog/blog-post-headers.css', false, $theme_version);
+            wp_enqueue_style('oceanwp-blog-headers', $dir . 'blog/blog-post-headers.css', array(), $theme_version);
 		}
 
 		// Register perfect-scrollbar plugin style.
-		wp_register_style('ow-perfect-scrollbar', $dir . 'third/perfect-scrollbar.css', false, '1.5.0');
+        wp_register_style('ow-perfect-scrollbar', $dir . 'third/perfect-scrollbar.css', array(), '1.5.0');
 
 		// Register hamburgers buttons to easily use them.
-		wp_register_style('oceanwp-hamburgers', $dir . 'third/hamburgers/hamburgers.min.css', false, $theme_version);
+        wp_register_style('oceanwp-hamburgers', $dir . 'third/hamburgers/hamburgers.min.css', array(), $theme_version);
 		// Register hamburgers buttons styles.
 		$hamburgers = oceanwp_hamburgers_styles();
 		foreach ($hamburgers as $class => $name) {
-			wp_register_style('oceanwp-' . $class . '', $dir . 'third/hamburgers/types/' . $class . '.css', false, $theme_version);
+            wp_register_style('oceanwp-' . $class . '', $dir . 'third/hamburgers/types/' . $class . '.css', array(), $theme_version);
 		}
 
 		// Get mobile menu icon style.
@@ -724,7 +724,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Add headers for IE to override IE's Compatibility View Settings
 	 *
-	 * @param obj $headers   header settings.
+     * @param array $headers   header settings.
 	 * @since 1.0.0
 	 */
 	public static function x_ua_compatible_headers($headers)
@@ -861,7 +861,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * All theme functions hook into the oceanwp_head_css filter for this function.
 	 *
-	 * @param obj $output output value.
+     * @param string $output output value.
 	 * @since 1.0.0
 	 */
 	public static function custom_css($output = null)
@@ -897,7 +897,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Minify the WP custom CSS because WordPress doesn't do it by default.
 	 *
-	 * @param obj $css minify css.
+     * @param string $css minify css.
 	 * @since 1.1.9
 	 */
 	public static function minify_custom_css($css)
@@ -910,7 +910,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Include Custom CSS file if present.
 	 *
-	 * @param obj $output output value.
+     * @param string $output output value.
 	 * @since 1.4.12
 	 */
 	public static function custom_style_css($output = null)
@@ -935,7 +935,7 @@ final class OCEANWP_Theme_Class
 
 		// Render CSS from the custom file.
 		if (!isset($wp_customize) && file_exists($upload_dir['basedir'] . '/oceanwp/custom-style.css') && !empty($output)) {
-			wp_enqueue_style('oceanwp-custom', trailingslashit($upload_dir['baseurl']) . 'oceanwp/custom-style.css', false, false);
+            wp_enqueue_style('oceanwp-custom', trailingslashit($upload_dir['baseurl']) . 'oceanwp/custom-style.css', array(), null);
 		}
 	}
 
@@ -977,7 +977,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Alter the search posts per page
 	 *
-	 * @param obj $query query.
+     * @param WP_Query $query query.
 	 * @since 1.3.7
 	 */
 	public static function search_posts_per_page($query)
@@ -994,7 +994,7 @@ final class OCEANWP_Theme_Class
 	 * Alter wp list categories arguments.
 	 * Adds a span around the counter for easier styling.
 	 *
-	 * @param obj $links link.
+     * @param string $links link.
 	 * @since 1.0.0
 	 */
 	public static function wp_list_categories_args($links)
@@ -1008,10 +1008,10 @@ final class OCEANWP_Theme_Class
 	 * Alters the default oembed output.
 	 * Adds special classes for responsive oembeds via CSS.
 	 *
-	 * @param obj $cache     cache.
-	 * @param url $url       url.
-	 * @param obj $attr      attributes.
-	 * @param obj $post_ID   post id.
+     * @param string $cache     cache.
+     * @param string $url       url.
+     * @param array $attr      attributes.
+     * @param int $post_ID   post id.
 	 * @since 1.0.0
 	 */
 	public static function add_responsive_wrap_to_oembeds($cache, $url, $attr, $post_ID)
@@ -1073,7 +1073,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Adds extra classes to the post_class() output
 	 *
-	 * @param obj $classes   Return classes.
+     * @param array $classes   Return classes.
 	 * @since 1.0.0
 	 */
 	public static function post_class($classes)
@@ -1103,7 +1103,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Add schema markup to the authors post link
 	 *
-	 * @param obj $link   Author link.
+     * @param string $link   Author link.
 	 * @since 1.0.0
 	 */
 	public static function the_author_posts_link($link)
@@ -1123,7 +1123,7 @@ final class OCEANWP_Theme_Class
 	/**
 	 * Add support for Elementor Pro locations
 	 *
-	 * @param obj $elementor_theme_manager    Elementor Instance.
+     * @param object $elementor_theme_manager    Elementor Instance.
 	 * @since 1.5.6
 	 */
 	public static function register_elementor_locations($elementor_theme_manager)
@@ -1148,54 +1148,59 @@ final class OCEANWP_Theme_Class
 ---------------------------------------------------------------------------------*/
 
 if (!function_exists('owp_fs')) {
-	if (
-		class_exists('Ocean_Extra') &&
-		defined('OE_FILE_PATH') &&
-		file_exists(dirname(OE_FILE_PATH) . '/includes/freemius/start.php')
-	) {
-		/**
-		 * Create a helper function for easy SDK access.
-		 */
-		function owp_fs()
-		{
-			global $owp_fs;
+    if (class_exists('Ocean_Extra')) {
+        if (defined('OE_FILE_PATH')) {
+            $oe_file_path = constant('OE_FILE_PATH');
+            $freemius_start_path = dirname($oe_file_path) . '/includes/freemius/start.php';
+            if (file_exists($freemius_start_path)) {
+                /**
+                 * Create a helper function for easy SDK access.
+                 */
+                function owp_fs()
+                {
+                    global $owp_fs;
 
-			if (!isset($owp_fs)) {
-				// Include Freemius SDK.
-				require_once dirname(OE_FILE_PATH) . '/includes/freemius/start.php';
+                    if (!isset($owp_fs)) {
+                        // Include Freemius SDK.
+                        require_once dirname(constant('OE_FILE_PATH')) . '/includes/freemius/start.php';
 
-				$owp_fs = fs_dynamic_init(
-					array(
-						'id' => '3752',
-						'bundle_id' => '3767',
-						'slug' => 'oceanwp',
-						'type' => 'theme',
-						'public_key' => 'pk_043077b34f20f5e11334af3c12493',
-						'bundle_public_key' => 'pk_c334eb1ae413deac41e30bf00b9dc',
-						'is_premium' => false,
-						'has_addons' => true,
-						'has_paid_plans' => true,
-						'menu' => array(
-							'slug' => 'oceanwp',
-							'account' => true,
-							'contact' => false,
-							'support' => false,
-						),
-						'bundle_license_auto_activation' => true,
-						'navigation' => 'menu',
-						'is_org_compliant' => true,
-					)
-				);
-			}
+                        if (function_exists('fs_dynamic_init')) {
+                            $owp_fs = fs_dynamic_init(
+                                array(
+                                    'id' => '3752',
+                                    'bundle_id' => '3767',
+                                    'slug' => 'oceanwp',
+                                    'type' => 'theme',
+                                    'public_key' => 'pk_043077b34f20f5e11334af3c12493',
+                                    'bundle_public_key' => 'pk_c334eb1ae413deac41e30bf00b9dc',
+                                    'is_premium' => false,
+                                    'has_addons' => true,
+                                    'has_paid_plans' => true,
+                                    'menu' => array(
+                                        'slug' => 'oceanwp',
+                                        'account' => true,
+                                        'contact' => false,
+                                        'support' => false,
+                                    ),
+                                    'bundle_license_auto_activation' => true,
+                                    'navigation' => 'menu',
+                                    'is_org_compliant' => true,
+                                )
+                            );
+                        }
+                    }
 
-			return $owp_fs;
-		}
+                    return $owp_fs;
+                }
 
-		// Init Freemius.
-		owp_fs();
-		// Signal that SDK was initiated.
-		do_action('owp_fs_loaded');
-	}
+                // Init Freemius only if helper exists and SDK function is available
+                if (function_exists('owp_fs')) {
+                    owp_fs();
+                    do_action('owp_fs_loaded');
+                }
+            }
+        }
+    }
 }
 
 // endregion
@@ -1207,8 +1212,10 @@ new OCEANWP_Theme_Class();
  */
 function oceanwp_register_property_search_map_template($templates)
 {
-	$templates['page-templates/property-search-map.php'] = __('Property Search Map', 'oceanwp');
-	return $templates;
+    // Register both legacy and current template filenames to be safe
+    $templates['page-templates/property-search-map.php'] = __('Property Search Map', 'oceanwp');
+    $templates['page-templates/property-map-search.php'] = __('Property Search Map', 'oceanwp');
+    return $templates;
 }
 add_filter('theme_page_templates', 'oceanwp_register_property_search_map_template');
 
@@ -1217,8 +1224,8 @@ add_filter('theme_page_templates', 'oceanwp_register_property_search_map_templat
  */
 function oceanwp_enqueue_property_search_map_assets()
 {
-	// Only enqueue on pages using the property search map template
-	if (is_page_template('page-templates/property-search-map.php')) {
+    // Only enqueue on pages using the property search map template
+    if (is_page_template('page-templates/property-map-search.php') || is_page_template('page-templates/property-search-map.php')) {
 		// Font Awesome (already included in OceanWP)
 
 		// Leaflet CSS
@@ -1238,34 +1245,25 @@ function oceanwp_enqueue_property_search_map_assets()
 			true
 		);
 
-		// Template-specific styles
-		wp_enqueue_style(
-			'property-search-map',
-			OCEANWP_THEME_URI . '/page-templates/property-search-map.css',
-			array('leaflet'),
-			OCEANWP_THEME_VERSION
-		);
+        // Template-specific styles (align with actual file name)
+        wp_enqueue_style(
+            'property-search-map',
+            OCEANWP_THEME_URI . '/page-templates/property-map-search.css',
+            array('leaflet'),
+            OCEANWP_THEME_VERSION
+        );
 
-		// Original template scripts (for fallback compatibility)
-		wp_enqueue_script(
-			'property-search-map',
-			OCEANWP_THEME_URI . '/page-templates/property-search-map.js',
-			array('jquery', 'leaflet'),
-			OCEANWP_THEME_VERSION,
-			true
-		);
+        // Template script (align with actual file name)
+        wp_enqueue_script(
+            'property-search-map',
+            OCEANWP_THEME_URI . '/page-templates/property-map-search.js',
+            array('jquery', 'leaflet'),
+            OCEANWP_THEME_VERSION,
+            true
+        );
 
-		// Enhanced property search script (loads after original for override capability)
-		wp_enqueue_script(
-			'property-search-enhanced',
-			OCEANWP_THEME_URI . '/page-templates/property-search-custom.js',
-			array('jquery', 'leaflet', 'property-search-map'),
-			OCEANWP_THEME_VERSION,
-			true
-		);
-
-		// Localize script with comprehensive configuration for live sites
-		wp_localize_script('property-search-enhanced', 'propertySearchConfig', array(
+        // Localize script with comprehensive configuration for live sites
+        wp_localize_script('property-search-map', 'propertySearchConfig', array(
 			'restUrl' => rest_url(),
 			'nonce' => wp_create_nonce('wp_rest'),
 			'acfEnabled' => function_exists('get_field'),
@@ -1299,7 +1297,7 @@ function oceanwp_enqueue_property_search_map_assets()
 		));
 		
 		// Add inline CSS for enhanced features
-		wp_add_inline_style('property-search-map', '
+        wp_add_inline_style('property-search-map', '
 			.enhanced-loading-indicator {
 				position: fixed;
 				top: 50%;
@@ -1347,7 +1345,7 @@ function oceanwp_enqueue_property_search_map_assets()
 			.property-enhanced-badge.api {
 				background: linear-gradient(45deg, #FF9800, #FFB74D);
 			}
-		');
+        ');
 	}
 }
 
@@ -1598,7 +1596,7 @@ add_action('rest_api_init', function () {
  * Get reseale properties based for search by map
  */
 
- function get_resales_properties() {
+ function get_resales_properties($request = null) {
     error_log("=== Resales API Request Started ===");
 
     $result = [];
@@ -1657,15 +1655,56 @@ add_action('rest_api_init', function () {
             if (isset($propertyData['Property'])) {
                 $property = $propertyData['Property'];
 
+                // Normalize common fields used by frontend filters
+                $bedrooms = null;
+                foreach (['Bedrooms', 'beds', 'Beds', 'bedrooms'] as $bk) {
+                    if (isset($property[$bk]) && $property[$bk] !== '') { $bedrooms = intval($property[$bk]); break; }
+                }
+                $bathrooms = null;
+                foreach (['Bathrooms', 'baths', 'Baths', 'bathrooms'] as $bk) {
+                    if (isset($property[$bk]) && $property[$bk] !== '') { $bathrooms = intval($property[$bk]); break; }
+                }
+                $builtSize = null;
+                foreach (['Built', 'BuiltSize', 'Build', 'BuiltArea'] as $sk) {
+                    if (isset($property[$sk]) && $property[$sk] !== '') { $builtSize = intval($property[$sk]); break; }
+                }
+                // Property type normalization: provide both human label and ParamName-like code
+                $typeLabel = '';
+                $typeCode  = '';
+                if (!empty($property['PropertyType']) && is_array($property['PropertyType'])) {
+                    $pt = $property['PropertyType'];
+                    $typeLabel = $pt['NameType'] ?? ($pt['Subtype1'] ?? ($pt['Type'] ?? ''));
+                    // Prefer TypeId (e.g., 1-1, 2-1) as the canonical code used by filters
+                    $typeCode  = $pt['TypeId'] ?? ($pt['SubtypeId1'] ?? '');
+                } else {
+                    // Fallbacks if structure differs
+                    $typeLabel = $property['Type'] ?? ($property['type'] ?? (is_string($property['PropertyType'] ?? null) ? $property['PropertyType'] : ''));
+                }
+
                 $result[] = [
-                    'reference' => $property['Reference'] ?? null,
-                    'gps_x'     => $property['GpsX'] ?? null,
-                    'gps_y'     => $property['GpsY'] ?? null,
-                    'price'     => $property['Price'] ?? null,
-                    'province'     => $property['Province'] ?? null,
-                    'area'     => $property['Area'] ?? null,
-                    'location'     => $property['Location'] ?? null,
-                    'pictureUrl'     => $property['Pictures']['Picture'][0]['PictureURL'] ?? null,
+                    'reference'   => $property['Reference'] ?? null,
+                    'apiId'       => '60826',
+                    'propertyUrl' => add_query_arg(
+                        [
+                            'P_RefId' => $property['Reference'] ?? '',
+                            'P_ApiId' => '60826',
+                        ],
+                        home_url('/property-details/')
+                    ),
+                    'gps_x'       => $property['GpsX'] ?? null,
+                    'gps_y'       => $property['GpsY'] ?? null,
+                    'price'       => $property['Price'] ?? null,
+                    'beds'        => $bedrooms,
+                    'baths'       => $bathrooms,
+                    'propertySize'=> $builtSize,
+                    'propertyType'=> $typeLabel,
+                    'propertyTypeCode' => $typeCode,
+                    // Also include nested shape so existing JS checks (PropertyType.ParamName) work
+                    'PropertyType' => [ 'ParamName' => $typeCode ],
+                    'province'    => $property['Province'] ?? null,
+                    'area'        => $property['Area'] ?? null,
+                    'location'    => $property['Location'] ?? null,
+                    'pictureUrl'  => $property['Pictures']['Picture'][0]['PictureURL'] ?? null,
                 ];
 
                 error_log("Added property: " . $property['Reference']);
@@ -2034,25 +2073,35 @@ function oceanwp_get_unified_properties($request)
 	$manual_response = oceanwp_get_enhanced_properties($request);
 	$manual_properties = $manual_response['properties'] ?? array();
 	
-	// Get API properties (existing resales function)
-	if (function_exists('get_resales_properties')) {
-		$api_response = get_resales_properties($request);
-		$api_properties = array();
-		
-		if (is_array($api_response) && isset($api_response['properties'])) {
-			$api_properties = $api_response['properties'];
-			
-			// Mark API properties with source
-			foreach ($api_properties as &$property) {
-				$property['source'] = 'api';
-				$property['reference'] = $property['reference'] ?? 'API-' . $property['id'];
-			}
-		}
-		
-		$all_properties = array_merge($manual_properties, $api_properties);
-	} else {
-		$all_properties = $manual_properties;
-	}
+    // Get API properties (existing resales function)
+    if (function_exists('get_resales_properties')) {
+        $api_response = get_resales_properties($request);
+        $api_properties = array();
+
+        if (is_array($api_response)) {
+            // Accept both shapes: { properties: [...] } or flat array [...]
+            if (isset($api_response['properties']) && is_array($api_response['properties'])) {
+                $api_properties = $api_response['properties'];
+            } else {
+                $api_properties = $api_response;
+            }
+
+            // Mark API properties with source and ensure reference exists
+            foreach ($api_properties as &$property) {
+                if (!isset($property['source'])) {
+                    $property['source'] = 'api';
+                }
+                if (empty($property['reference']) && isset($property['id'])) {
+                    $property['reference'] = 'API-' . $property['id'];
+                }
+            }
+            unset($property);
+        }
+
+        $all_properties = array_merge($manual_properties, $api_properties);
+    } else {
+        $all_properties = $manual_properties;
+    }
 	
 	// Apply unified sorting if requested
 	if (!empty($params['sort_order']) && count($all_properties) > 0) {

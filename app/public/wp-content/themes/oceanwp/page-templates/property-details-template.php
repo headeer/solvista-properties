@@ -19,9 +19,8 @@ get_header(); ?>
     <style>
         /* Reset and base styles */
         .property-details-container {
-            max-width: 1400px;
+            max-width: 1300px;
             margin: 0 auto;
-            padding: 20px;
             background: white;
         }
 
@@ -96,12 +95,6 @@ get_header(); ?>
             margin-bottom: 40px;
         }
 
-        .property-details {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
 
         .property-sidebar {
            
@@ -333,7 +326,22 @@ get_header(); ?>
         $gps_x = $fields['gps_x'] ?? 36.5;
         $gps_y = $fields['gps_y'] ?? -4.5;
         $reference = $fields['reference'] ?? 'MAN-' . $property_id;
-        $quick_features = $fields['quick_features'] ?? array();
+        
+        // Get all feature fields from ACF
+        $setting = $fields['setting'] ?? array();
+        $orientation = $fields['orientation'] ?? array();
+        $condition = $fields['condition'] ?? array();
+        $pool = $fields['pool'] ?? array();
+        $climate_control = $fields['climate_control'] ?? array();
+        $views = $fields['views'] ?? array();
+        $features = $fields['features'] ?? array();
+        $furniture = $fields['furniture'] ?? array();
+        $kitchen = $fields['kitchen'] ?? array();
+        $garden = $fields['garden'] ?? array();
+        $security = $fields['security'] ?? array();
+        $parking = $fields['parking'] ?? array();
+        $utilities = $fields['utilities'] ?? array();
+        $category = $fields['category'] ?? array();
         
         // Format price
         $formatted_price = $price ? '€' . number_format($price) : 'Price on request';
@@ -418,18 +426,171 @@ get_header(); ?>
             </div>
 
             <!-- Features Section -->
-            <?php if (!empty($quick_features)): ?>
+            <?php 
+            $has_features = !empty($setting) || !empty($orientation) || !empty($condition) || !empty($pool) || 
+                           !empty($climate_control) || !empty($views) || !empty($features) || !empty($furniture) || 
+                           !empty($kitchen) || !empty($garden) || !empty($security) || !empty($parking) || 
+                           !empty($utilities) || !empty($category);
+            ?>
+            <?php if ($has_features): ?>
             <div class="features-section">
                 <h3 class="section-title">Features and Details</h3>
                 <div class="features-grid">
+                    
+                    <?php if (!empty($setting)): ?>
                     <div class="feature-category">
-                        <h4>Property Features</h4>
+                        <h4>Setting</h4>
                         <ul class="feature-list">
-                            <?php foreach ($quick_features as $feature): ?>
+                            <?php foreach ($setting as $feature): ?>
                             <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($orientation)): ?>
+                    <div class="feature-category">
+                        <h4>Orientation</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($orientation as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($condition)): ?>
+                    <div class="feature-category">
+                        <h4>Condition</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($condition as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($pool)): ?>
+                    <div class="feature-category">
+                        <h4>Pool</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($pool as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($climate_control)): ?>
+                    <div class="feature-category">
+                        <h4>Climate Control</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($climate_control as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($views)): ?>
+                    <div class="feature-category">
+                        <h4>Views</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($views as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($features)): ?>
+                    <div class="feature-category">
+                        <h4>Features</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($features as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($furniture)): ?>
+                    <div class="feature-category">
+                        <h4>Furniture</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($furniture as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($kitchen)): ?>
+                    <div class="feature-category">
+                        <h4>Kitchen</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($kitchen as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($garden)): ?>
+                    <div class="feature-category">
+                        <h4>Garden</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($garden as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($security)): ?>
+                    <div class="feature-category">
+                        <h4>Security</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($security as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($parking)): ?>
+                    <div class="feature-category">
+                        <h4>Parking</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($parking as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($utilities)): ?>
+                    <div class="feature-category">
+                        <h4>Utilities</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($utilities as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <?php if (!empty($category)): ?>
+                    <div class="feature-category">
+                        <h4>Category</h4>
+                        <ul class="feature-list">
+                            <?php foreach ($category as $feature): ?>
+                            <li><?php echo esc_html(ucwords(str_replace('_', ' ', $feature))); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+                    
                 </div>
             </div>
             <?php endif; ?>
@@ -443,47 +604,7 @@ get_header(); ?>
 
         <!-- Property Sidebar -->
         <div class="property-sidebar">
-            <div class="contact-form">
-                <h3>Contact form</h3>
-                <form id="property-contact-form">
-                    <input type="hidden" name="property_id" value="<?php echo $property_id; ?>">
-                    <input type="hidden" name="property_reference" value="<?php echo esc_attr($reference); ?>">
-                    
-                    <div class="form-group">
-                        <label for="first_name">First Name</label>
-                        <input type="text" id="first_name" name="first_name" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="last_name">Last Name</label>
-                        <input type="text" id="last_name" name="last_name" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="phone">Phone</label>
-                        <input type="tel" id="phone" name="phone">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="reference">Reference</label>
-                        <input type="text" id="reference" name="reference" value="<?php echo esc_attr($reference); ?>" readonly>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" placeholder="Your message about this property..."></textarea>
-                    </div>
-                    
-                    <button type="submit" class="submit-btn">Send</button>
-                </form>
-                
-                <div id="form-messages"></div>
-            </div>
+        [metform form_id="392"]
         </div>
     </div>
 

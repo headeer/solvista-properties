@@ -1102,7 +1102,6 @@ class SearchByMap {
 
     // New method: Load initial properties (50 only for fast loading)
     async loadInitialProperties() {
-        console.log('🚀 Loading initial properties (50 only)...');
         
         try {
             // Show loader
@@ -1128,7 +1127,6 @@ class SearchByMap {
             if (globalFilters.bathrooms) params.set('Baths', globalFilters.bathrooms);
             
             const apiUrl = `${this.config.apiUrl}?${params.toString()}`;
-            console.log('🌐 Initial API Call:', apiUrl);
             
             const response = await fetch(apiUrl, {
                 method: 'GET',
@@ -1143,7 +1141,6 @@ class SearchByMap {
             }
             
             const data = await response.json();
-            console.log(`📦 Initial load: ${data.length} properties for ${currentLocation}`);
             
             if (!data || !Array.isArray(data)) {
                 throw new Error('API response is not in the expected format');
@@ -1159,7 +1156,6 @@ class SearchByMap {
             this.allProperties.set(currentLocation, data);
             this.initialLoadComplete = true;
             
-            console.log('✅ Initial properties loaded successfully');
             
         } catch (error) {
             console.error('❌ Failed to load initial properties:', error);
@@ -1176,11 +1172,9 @@ class SearchByMap {
     // Start background loading of all locations
     startBackgroundLoading() {
         if (this.backgroundLoading) {
-            console.log('🔄 Background loading already in progress...');
             return;
         }
         
-        console.log('🔄 Starting background loading of all locations...');
         this.backgroundLoading = true;
         
         // Load each location in background
@@ -1193,7 +1187,6 @@ class SearchByMap {
 
     // Load a specific location in background
     async loadLocationInBackground(location) {
-        console.log(`📥 Background loading: ${location}`);
         
         try {
             const params = new URLSearchParams();
@@ -1206,7 +1199,6 @@ class SearchByMap {
             const response = await fetch(apiUrl);
             const data = await response.json();
             
-            console.log(`✅ Background loaded ${data.length} properties for ${location}`);
             
             // Store in our map
             this.allProperties.set(location, data);
@@ -1224,12 +1216,10 @@ class SearchByMap {
         const loadedCount = this.allProperties.size;
         const totalLocations = this.allLocations.length;
         
-        console.log(`📊 Background progress: ${loadedCount}/${totalLocations} locations loaded`);
         
         if (loadedCount === totalLocations) {
             this.backgroundLoaded = true;
             this.backgroundLoading = false;
-            console.log('🎉 All locations loaded! Client-side filtering enabled.');
             this.showBackgroundComplete();
         }
     }
@@ -1241,49 +1231,18 @@ class SearchByMap {
         if (zoomIndicator) {
             zoomIndicator.remove();
         }
-        
-        // Create a subtle notification
-        const notification = document.createElement('div');
-        notification.innerHTML = `
-            <div style="
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: #28a745;
-                color: white;
-                padding: 10px 15px;
-                border-radius: 6px;
-                font-size: 14px;
-                z-index: 1000;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            ">
-                ✅ All locations loaded! Instant filtering enabled.
-            </div>
-        `;
-        
-        document.body.appendChild(notification);
-        
-        // Remove after 5 seconds
-        setTimeout(() => {
-            notification.remove();
-        }, 5000);
+        // Intentionally do not show any notification popup/text
     }
 
     // Client-side filtering (once all data is loaded)
     filterPropertiesClientSide(filters) {
         if (!this.backgroundLoaded) {
-            console.log('⏳ Background loading not complete yet...');
             return false; // Indicate that client-side filtering is not available
         }
         
         // Only log filtering details in development mode or when debugging
         const isDebugMode = false; // Set to true only when debugging
-        
-        if (isDebugMode) {
-            console.log('🔍 Client-side filtering with:', filters);
-            console.log('📍 Location filter:', filters.location);
-            console.log('📍 Location type:', typeof filters.location, Array.isArray(filters.location) ? 'array' : 'single');
-        }
+       
         
         let allProperties = [];
         
@@ -1292,9 +1251,7 @@ class SearchByMap {
             allProperties = allProperties.concat(properties);
         });
         
-        if (isDebugMode) {
-            console.log(`📊 Total properties available: ${allProperties.length}`);
-        }
+        
         
         // Apply filters efficiently
         const filtered = allProperties.filter(property => {
@@ -1333,7 +1290,6 @@ class SearchByMap {
             return true;
         });
         
-        console.log(`✅ Filtered to ${filtered.length} properties`);
         
         // Process and display filtered properties
         this.properties = this.processProperties(filtered);
@@ -1555,19 +1511,13 @@ class SearchByMap {
                             const currentPopup = this.map._popup;
                             const currentPropertyId = currentPopup._source && currentPopup._source.propertyId;
                             
-                            // If clicking on the same property marker, toggle the popup
-                            if (currentPropertyId === property.id) {
-                                this.map.closePopup();
-                                return; // Don't proceed with opening popup
-                            }
-                            
                             // If clicking on a different property marker, close the current popup
                             if (currentPropertyId && currentPropertyId !== property.id) {
                                 this.map.closePopup();
                             }
                         }
                         
-                        // When clicking on marker, open the popup
+                        // When clicking on marker, always open the popup
                         this.showPropertyOnMap(property);
                         this.highlightPropertyCard(property.id);
                     });
@@ -1709,7 +1659,6 @@ class SearchByMap {
         
         // Always use client-side filtering if background data is loaded
         if (this.backgroundLoaded && this.allProperties.size > 0) {
-            console.log('⚡ Using client-side filtering (instant results)');
             this.filterPropertiesClientSide(newFilters);
             // Hide loading indicator immediately since filtering is instant
             if (window.hideGlobalLoader) {
@@ -1719,7 +1668,6 @@ class SearchByMap {
         }
         
         // Fallback to API call if client-side filtering is not available
-        console.log('🌐 Using API filtering (background data not ready)');
         
         // Show loading indicator
         if (window.showGlobalLoader) {
@@ -1745,7 +1693,6 @@ class SearchByMap {
     async loadPropertiesWithLoader(page = 1) {
         // Prevent multiple simultaneous calls
         if (this.isLoadingProperties) {
-            console.log('Properties already loading, skipping request');
             return;
         }
         
@@ -2326,54 +2273,36 @@ class SearchByMap {
                 
                 // Add zoom change event listener
                 this.map.on('zoomend', () => {
-                    console.log('🔍 ZOOM EVENT - Current zoom level:', this.map.getZoom());
-                    console.log('🔍 ZOOM EVENT - Is property focused:', this.isPropertyFocused);
-                    console.log('🔍 ZOOM EVENT - Background loaded:', this.backgroundLoaded);
-                    console.log('🔍 ZOOM EVENT - All properties size:', this.allProperties.size);
-                    console.log('🔍 ZOOM EVENT - Current filters:', globalFilters);
                     this.handleZoomChange();
                 });
                 
                 this.map.on('moveend', () => {
-                    console.log('🗺️ MAP MOVE EVENT - Map moved to new position');
-                    console.log('🗺️ MAP MOVE EVENT - Is property focused:', this.isPropertyFocused);
-                    console.log('🗺️ MAP MOVE EVENT - Location set from URL:', this.locationSetFromUrl);
-                    console.log('🗺️ MAP MOVE EVENT - Current filters:', globalFilters);
                     
                     if (this.isPropertyFocused) {
-                        console.log('🗺️ MAP MOVE EVENT - Skipping due to property focus');
                         return;
                     }
                     // Prevent popup closing during property focus
                     if (this.preventPopupClose) {
-                        console.log('🗺️ MAP MOVE EVENT - Skipping due to popup close prevention');
                         return;
                     }
                     if (isMapLoading) {
-                        console.log('🗺️ MAP MOVE EVENT - Skipping due to map loading');
                         return;
                     }
                     if (mapMoveTimeout) clearTimeout(mapMoveTimeout);
                     mapMoveTimeout = setTimeout(async () => {
                         const bounds = this.map.getBounds();
                         const center = bounds.getCenter();
-                        console.log('🗺️ MAP MOVE EVENT - Map bounds:', bounds);
-                        console.log('🗺️ MAP MOVE EVENT - Map center:', center);
                         
                         const citiesInView = [];
                         for (const [city, coords] of Object.entries(cityCoordinates)) {
                             const distance = this.calculateDistance(center.lat, center.lng, coords.lat, coords.lng);
                             if (distance <= 10) citiesInView.push(city);
                         }
-                        console.log('🗺️ MAP MOVE EVENT - Cities in view:', citiesInView);
-                        console.log('🗺️ MAP MOVE EVENT - Last visible cities:', lastVisibleCities);
                         
                         if (!arraysEqual(citiesInView, lastVisibleCities)) {
-                            console.log('🗺️ MAP MOVE EVENT - Cities changed, updating...');
                             lastVisibleCities = citiesInView.slice();
                             // Reset URL flag on significant map movement to re-enable dynamic loading
                             if (this.locationSetFromUrl && citiesInView.length > 0) {
-                                console.log('🗺️ MAP MOVE EVENT - Resetting URL flag');
                                 this.locationSetFromUrl = false;
                                 if (this.urlResetTimer) {
                                     clearTimeout(this.urlResetTimer);
@@ -2382,7 +2311,6 @@ class SearchByMap {
                             }
                             // Don't override location if it was set from URL
                             if (!this.locationSetFromUrl) {
-                                console.log('🗺️ MAP MOVE EVENT - Updating global filters location to:', citiesInView);
                                 globalFilters.location = citiesInView;
                                 // Update query params
                                 if (typeof this.updateUrlWithFilters === 'function') {
@@ -2393,7 +2321,6 @@ class SearchByMap {
                             }
                             // Only update UI and reload properties if location wasn't set from URL
                             if (!this.locationSetFromUrl) {
-                                console.log('🗺️ MAP MOVE EVENT - Updating UI and reloading properties');
                                 // Update location filter UI
                                 if (typeof this.updateCheckboxesFromFilters === 'function') {
                                     this.updateCheckboxesFromFilters(globalFilters);
@@ -2402,22 +2329,15 @@ class SearchByMap {
                                 }
                                 
                                 // Load properties for the new cities in view
-                                console.log('🗺️ Map moved - loading properties for cities:', citiesInView);
-                                
                                 // Check if we have cached data for these cities
                                 if (this.backgroundLoaded && this.allProperties.size > 0) {
-                                    console.log('⚡ Using cached data for map movement');
                                     const success = this.filterPropertiesClientSide(globalFilters);
-                                    console.log('⚡ Client-side filtering result:', success);
                                 } else {
-                                    console.log('🌐 Loading properties from API for map movement');
                                     await this.loadProperties(1);
                                 }
                             } else {
-                                console.log('🗺️ MAP MOVE EVENT - Skipping property reload due to URL location');
                             }
                         } else {
-                            console.log('🗺️ Map moved but same cities in view');
                         }
                     }, 500);
                 });
@@ -2500,7 +2420,6 @@ class SearchByMap {
                 locationCheckboxes.forEach(checkbox => {
                     checkbox.addEventListener('change', (e) => {
                         const locationName = e.target.value;
-                        console.log('Location checkbox changed:', locationName, 'checked:', e.target.checked);
                         
                         // For now, keep single selection behavior
                         // Uncheck all other checkboxes
@@ -2513,7 +2432,6 @@ class SearchByMap {
                         // Update global filters
                         if (e.target.checked) {
                             globalFilters.location = locationName;
-                            console.log('Location changed to:', locationName, '- waiting for Search Properties button');
                         } else {
                             globalFilters.location = '';
                         }
@@ -2938,7 +2856,6 @@ class SearchByMap {
             
             // Set previous location when loading from URL to avoid unnecessary centering
             this.previousLocation = mainLocation;
-            console.log('Location loaded from URL:', mainLocation, '- will center when Search Properties clicked');
             // Check all corresponding checkboxes for all locations
             locations.forEach(loc => {
                 const locationCheckbox = document.querySelector(`input[name="location"][value="${loc}"]`);
@@ -3331,7 +3248,7 @@ class SearchByMap {
             <a href="${propertyUrl}" class="property-link" target="_blank">View Details</a>
         </div>
     `;
-        // Add click handler to highlight on map (but not open popup)
+        // Add click handler to highlight on map and open popup
         card.addEventListener('click', (e) => {
             // Don't trigger if clicking on the "View Details" link
             if (e.target.classList.contains('property-link') || 
@@ -3342,8 +3259,8 @@ class SearchByMap {
             e.stopPropagation();
             // Highlight this property card
             this.highlightPropertyCard(property.id);
-            // Only highlight the pin on map, don't open popup
-            this.highlightPropertyOnMap(property);
+            // Center on map and open popup
+            this.showPropertyOnMap(property);
         });
         container.appendChild(card);
         return card;
@@ -3886,11 +3803,9 @@ class SearchByMap {
         // Zoom-based property limiting removed - using client-side filtering instead
         // If we have cached data, use it instantly
         if (this.backgroundLoaded && this.allProperties.size > 0) {
-            console.log('⚡ Instant zoom change with cached data');
             this.filterPropertiesClientSide(globalFilters);
         } else {
             // Fallback to API call only if cache is not ready
-            console.log('🔄 Zoom change - using API fallback');
             this.debouncedLoadPropertiesForZoom();
         }
         
@@ -3912,11 +3827,9 @@ class SearchByMap {
         this.zoomDebounceTimer = setTimeout(() => {
             // Use cached data if available, otherwise fall back to API
             if (this.backgroundLoaded && this.allProperties.size > 0) {
-                console.log('⚡ Using cached data for zoom change (no API call)');
                 this.filterPropertiesClientSide(globalFilters);
             } else {
                 // Only make API call if cache is not ready
-                console.log('🔄 Zoom change - API fallback');
                 this.loadProperties(1);
             }
         }, 500); // 500ms debounce for zoom-based reloading
@@ -4513,7 +4426,6 @@ class PropertyFilters {
                 
                 // Prevent multiple clicks during loading
                 if (searchButton.hasAttribute('data-loading')) {
-                    console.log('Search already in progress, ignoring click');
                     return;
                 }
                 
@@ -4561,7 +4473,6 @@ class PropertyFilters {
                     const coords = cityCoordinates[currentLocation];
                     if (coords) {
                         window.searchByMap.map.setView([coords.lat, coords.lng], 14);
-                        console.log('Map centered to:', currentLocation, coords);
                     }
                     // Update previous location
                     window.searchByMap.previousLocation = currentLocation;
@@ -4571,7 +4482,6 @@ class PropertyFilters {
                 
                 // Check if we have cached data and use client-side filtering
                 if (window.searchByMap && window.searchByMap.backgroundLoaded && window.searchByMap.allProperties && window.searchByMap.allProperties.size > 0) {
-                    console.log('⚡ Search Properties: Using cached data for instant results');
                     
                     // Use client-side filtering with current global filters
                     const success = window.searchByMap.filterPropertiesClientSide(globalFilters);
@@ -4581,9 +4491,7 @@ class PropertyFilters {
                         if (window.hideGlobalLoader) {
                             window.hideGlobalLoader();
                         }
-                        console.log('✅ Search Properties: Client-side filtering successful');
                     } else {
-                        console.log('❌ Search Properties: Client-side filtering failed, falling back to API call');
                         // Fall back to API call
                         if (window.searchByMap && window.searchByMap.loadPropertiesWithLoader) {
                             window.searchByMap.loadPropertiesWithLoader(1);
@@ -4599,7 +4507,6 @@ class PropertyFilters {
                         searchButton.style.opacity = '1';
                     }, 100);
                 } else {
-                    console.log('🌐 Search Properties: No cached data, making API call');
                     // Show loader
                     if (window.showGlobalLoader) {
                         window.showGlobalLoader();
@@ -4971,11 +4878,9 @@ window.selectLocationFromMap = function(event, locationName) {
         event.preventDefault();
     }
     
-    console.log('selectLocationFromMap called with:', locationName);
     
     // Check if the location exists in our coordinates
     if (!cityCoordinates[locationName]) {
-        console.log('Location not found in coordinates:', locationName);
         return;
     }
     try {
@@ -4989,9 +4894,6 @@ window.selectLocationFromMap = function(event, locationName) {
         const targetCheckbox = document.querySelector(`input[name="location"][value="${locationName}"]`);
         if (targetCheckbox) {
             targetCheckbox.checked = true;
-            console.log('Checkbox checked for:', locationName);
-        } else {
-            console.log('Checkbox not found for:', locationName);
         }
         
         // Update global filters
@@ -5011,7 +4913,6 @@ window.selectLocationFromMap = function(event, locationName) {
         
         // Check if we have cached data for this location
         if (window.searchByMap && window.searchByMap.allProperties && window.searchByMap.allProperties.has(locationName)) {
-            console.log('⚡ Using cached data for location:', locationName);
             
             // Get cached properties
             const cachedProperties = window.searchByMap.allProperties.get(locationName);
@@ -5025,7 +4926,6 @@ window.selectLocationFromMap = function(event, locationName) {
                 if (window.searchByMap.map && cityCoordinates[locationName]) {
                     const coords = cityCoordinates[locationName];
                     window.searchByMap.map.setView([coords.lat, coords.lng], 14);
-                    console.log('Map centered on:', locationName, coords);
                 }
                 
                 // Update URL
@@ -5038,9 +4938,7 @@ window.selectLocationFromMap = function(event, locationName) {
                     window.searchByMap.updateSelectedText('location');
                 }
                 
-                console.log('✅ Location changed using cached data');
             } else {
-                console.log('❌ Client-side filtering failed, falling back to backend call');
                 // Fall back to backend call
                 if (typeof window.searchByMap.loadProperties === 'function') {
                     window.searchByMap.loadProperties(1);
@@ -5048,7 +4946,6 @@ window.selectLocationFromMap = function(event, locationName) {
             }
             
         } else {
-            console.log('🌐 No cached data, making backend call for:', locationName);
             
             // Update the map and reload properties if SearchByMap instance exists
             if (window.searchByMap) {
@@ -5056,7 +4953,6 @@ window.selectLocationFromMap = function(event, locationName) {
                 if (window.searchByMap.map && cityCoordinates[locationName]) {
                     const coords = cityCoordinates[locationName];
                     window.searchByMap.map.setView([coords.lat, coords.lng], 14);
-                    console.log('Map centered on:', locationName, coords);
                 }
                 
                 // Load properties from backend

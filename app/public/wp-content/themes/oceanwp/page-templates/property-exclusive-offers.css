@@ -34,6 +34,84 @@ body {
     padding: 100px 0 0;
     background-color: transparent;
 }
+ /* CTA section */
+    .cta-section {
+    background: #2e2118d9 url("https://solvistaproperty.com/wp-content/uploads/2025/02/bgoverlay3.png") no-repeat center center;
+        background-size: cover;
+        background-position: bottom center;
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        margin-top: 40px;
+        position: relative;
+        margin-bottom: 80px;;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #2e2118d9;
+        z-index: 1;
+    }
+
+    .cta-section .elementor-element {
+        position: relative;
+        z-index: 2;
+    }
+
+    .elementor-heading-title {
+        font-size: 42px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: white !important;
+        max-width: 740px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .elementor-widget-text-editor p {
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        color: white !important;
+        max-width: 740px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-section .elementor-button,
+    .cta-section .elementor-button-link,
+    .cta-section .elementor-size-sm {
+        background: #EA682F !important;
+        color: white !important;
+        padding: 15px 30px !important;
+        border-radius: 2px !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        display: inline-block !important;
+        border: 2px solid #EA682F !important;
+    }
+
+    .cta-section .elementor-button:hover,
+    .cta-section .elementor-button-link:hover,
+    .cta-section .elementor-size-sm:hover {
+        background: white !important;
+        color: #4C4B42 !important;
+        border-color: white !important;
+    }
+
+    .elementor-button-content-wrapper {
+        color: inherit !important;
+    }
+
+    .elementor-button-text {
+        color: inherit !important;
+    }
 
 .breadcrumbs {
     color: #4C4B42;
@@ -72,7 +150,19 @@ body {
     margin: 0 0 40px 0;
     line-height: 1.2;
 }
-
+@media screen and (max-width: 768px) {
+    .page-header .page-title h1 {
+        font-size: 42px;
+        margin-bottom: 20px;
+    }
+    .quick-filters-label {
+        font-size: 12px;
+        line-height: 19.2px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        font-weight: 500;
+    }
+}
 .page-subtitle {
     color: #777;
     font-size: 16px;
@@ -84,7 +174,6 @@ body {
 /* Quick filters section */
 .quick-filters-section {
     padding: 10px 0 0;
-    border-bottom: 1px solid #eee;
 }
 
 .quick-filters-top-row {
@@ -135,15 +224,22 @@ body {
 }
 
 .quick-filters-content {
-    max-height: 500px;
+    max-height: 0; /* start collapsed by default */
     overflow: hidden;
-    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    opacity: 1;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    opacity: 0;
 }
 
 .quick-filters-content.collapsed {
     max-height: 0;
-    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+}
+
+/* When not collapsed, show with adequate height */
+.quick-filters-content:not(.collapsed) {
+    max-height: 800px;
+    opacity: 1;
 }
 
 .quick-filters-row {
@@ -277,9 +373,7 @@ body {
 }
 
 .property-image::before {
-    content: "📷";
-    font-size: 24px;
-    margin-bottom: 5px;
+    content: none;
 }
 
 /* Property type badge removed as requested */
@@ -339,6 +433,33 @@ body {
     margin-bottom: 25px;
 }
 
+.features-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: block;
+}
+
+.features-list li {
+    position: relative;
+    padding-left: 16px;
+    margin: 6px 0;
+    color: #4C4B42;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.features-list li:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #EA682F;
+}
+
 .rs-row {
     display: flex;
     flex-direction: column;
@@ -389,7 +510,6 @@ body {
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.5px;
-    text-transform: uppercase;
     transition: all 0.3s ease;
     border: none;
     cursor: pointer;
@@ -427,9 +547,25 @@ body {
     color: #666;
     font-size: 16px;
 }
-
+.cta-section {
+    .elementor-widget-container {
+        p {
+            font-size: 16px;
+        }
+        }
+}
+/* Correct viewport visibility for mobile/desktop quick filters */
+@media (max-width: 768px) {
+    .desktop { display: none !important; }
+}
+@media (min-width: 769px) {
+    .mobile { display: none !important; }
+}
 /* Responsive design */
 @media (max-width: 1024px) {
+    .quick-filters-content.mobile {
+        margin-bottom: 15px;
+    }
     .container {
         max-width: 100%;
         padding: 0 20px;
@@ -438,6 +574,9 @@ body {
     
     .results-section {
         padding: 30px 0;
+        .results-count {
+            text-align: center;
+        }
     }
     
     .property-card {
@@ -490,6 +629,10 @@ body {
     
     .quick-filters-section {
         padding: 20px 0;
+        border-bottom: none;;
+    }
+    .quick-filters-top-row {
+        margin-bottom:0;
     }
     
     .quick-filters-top-row {
@@ -504,21 +647,18 @@ body {
     }
     
     .quick-filters-row {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.5rem;
-        margin-top: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 17px;
     }
     
     .quick-filter-btn {
-        width: 100%;
-        padding: 0.75rem;
+        width: auto;
         font-size: 1rem;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 0.5rem;
         text-align: center;
     }
@@ -592,9 +732,9 @@ body {
     }
     
     .quick-filter-btn {
-        width: 100%;
-        padding: 0.75rem;
-        font-size: 0.9rem;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 19.2px;
     }
     
     .properties-grid {
